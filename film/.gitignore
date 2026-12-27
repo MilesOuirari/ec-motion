@@ -4,3 +4,4 @@ frames/
 *.blend
 *.blend1
 *.mp4
+audio/*.json
