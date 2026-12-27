@@ -1085,9 +1085,11 @@ def main(path, only=None):
         share_actions(st)
     # voice on the sequencer, so the .blend plays with sound
     ed = s.sequence_editor_create()
-    mixdown = os.path.join(HERE, "audio", "mix.wav")
-    if os.path.exists(mixdown):
-        ed.strips.new_sound("narration", mixdown, 1, 1)
+    for name in ("mix.m4a", "mix.wav"):
+        mixdown = os.path.join(HERE, "audio", name)
+        if os.path.exists(mixdown):
+            ed.strips.new_sound("soundtrack", mixdown, 1, 1).sound.pack()
+            break
     s.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), compress=True)
     print(f"built {len(bpy.data.objects)} objects, {n} keyframes, {TL.FRAMES} frames -> {path}")
