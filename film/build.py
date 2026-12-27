@@ -96,7 +96,8 @@ def cam_mix(a, b, k):
 def grow(ob, k, f, axis=2, base=(1, 1, 1)):
     """Grow an object out of the floor along one local axis (or 'all'): k 0..1.
     Scaling rather than sinking, so its shadow grows with it."""
-    k = max(k, 1e-3)
+    if k < 2e-3:  # not there yet: shrink away entirely, or its footprint shows on the floor
+        k, axis = 1e-3, "all"
     B.key(ob, "scale", tuple(b * (k if axis == "all" or i == axis else 1) for i, b in enumerate(base)), f)
 
 
@@ -410,7 +411,7 @@ def set_history(L):
             grow(ob, spring(t, TOP[y], 0.75), f, 1)
         grow(slab, spring(t, 18.55, 0.6), f)
         c = lead
-        for nxt, a, b in ((A, -0.3, 2.7), (C, 6.9, 9.1), (D, 13.75, 15.4), (E, 16.75, 18.5)):
+        for nxt, a, b in ((A, -0.3, 2.7), (C, 6.9, 9.1), (D, 13.75, 15.4), (E, 17.2, 18.7)):
             c = cam_mix(c, nxt, ease(t, a, b))
         drift = 0.03 * t
         c = (c[0] + Vector((drift, 0, 0)), c[1] + Vector((drift, 0, 0)), c[2])
@@ -634,8 +635,8 @@ def set_gmt(L):
         k = spring(t, 6.0, 0.6)
         B.key(star, "scale", (max(k, 1e-3) * (1 + 0.07 * math.sin(7 * t)),) * 3, f)
         a = math.radians(lerp(-118, -84, ease(t, -0.8, 8.2)))
-        r, h = lerp(28, 33, ease(t, 0, 7)), lerp(9.5, 12.0, ease(t, 0, 7))
-        return cam(r * math.cos(a), r * math.sin(a), h, 0, -0.6, lerp(4.3, 4.0, ease(t, 0, 7)), 36)
+        r, h = lerp(32, 34, ease(t, 0, 7)), lerp(9.5, 12.0, ease(t, 0, 7))
+        return cam(r * math.cos(a), r * math.sin(a), h, 0, -0.6, lerp(3.7, 3.9, ease(t, 0, 7)), 36)
 
     return st, {"gmt": pose}
 
