@@ -1,0 +1,17 @@
+{
+ "fps": 24,
+ "voice": "Charon",
+ "model": "gemini-3.8-flash-tts",
+ "segments": [
+  {"id": "field",    "text": "Imagine a machine with a thousand moving parts. Every one of them has to listen. And every one has to move at the same instant."},
+  {"id": "polling",  "text": "The obvious way is to talk to them one at a time. Send a message, wait for the answer, move on to the next. But the longer the line, the longer the wait."},
+  {"id": "train",    "model": "gemini-3.8-flash-lite-tts", "say": ["EtherCAT", "Ether-Cat"],
+                     "text": "EtherCAT starts from a different idea. Send one message, and never let it stop. It runs through every device like a train that doesn't slow down for stations. Each device lifts out what it needs, drops in its reply, and the train is already gone."},
+  {"id": "history",  "text": "The principle is older than the name. In 1989, the German company Beckhoff used it in Lightbus, a network of optical fibre. In April 2003, at the Hannover fair, that principle met ordinary Ethernet, and EtherCAT was born. That November, thirty-three members founded a group to share it. By 2007, it was an international standard."},
+  {"id": "clocks",   "text": "The science is in the timing. Even a signal in a wire takes time: about five billionths of a second for every metre. So the network measures its own delays, and adjusts every clock along the line. The result: devices that agree to within a millionth of a second."},
+  {"id": "ess",      "text": "That is why science uses it. In Sweden, it drives motion along the accelerator of the European Spallation Source."},
+  {"id": "gmt",      "text": "In Chile, the Giant Magellan Telescope is designed around it: more than three thousand axes of motion, working as one instrument."},
+  {"id": "robots",   "text": "And in factories, the same idea keeps robots in step. More than a hundred million EtherCAT nodes have been installed so far."},
+  {"id": "outro",    "text": "One message. One line. Everything moves together."}
+ ]
+}

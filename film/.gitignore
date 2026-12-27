@@ -1,0 +1,6 @@
+__pycache__/
+audio/mix.*
+frames/
+*.blend
+*.blend1
+*.mp4

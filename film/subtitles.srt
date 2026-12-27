@@ -1,0 +1,150 @@
+1
+00:00:01,300 --> 00:00:04,470
+Imagine a machine with a thousand moving
+parts.
+
+2
+00:00:04,890 --> 00:00:06,520
+Every one of them has to listen.
+
+3
+00:00:06,840 --> 00:00:09,780
+And every one has to move at the same
+instant.
+
+4
+00:00:10,430 --> 00:00:13,040
+The obvious way is to talk to them one at
+a time.
+
+5
+00:00:13,420 --> 00:00:16,670
+Send a message, wait for the answer, move
+on to the next.
+
+6
+00:00:17,130 --> 00:00:19,260
+But the longer the line, the longer the
+wait.
+
+7
+00:00:19,910 --> 00:00:22,090
+EtherCAT starts from a different idea.
+
+8
+00:00:22,440 --> 00:00:24,840
+Send one message, and never let it stop.
+
+9
+00:00:25,320 --> 00:00:29,060
+It runs through every device like a train
+that doesn't slow down for stations.
+
+10
+00:00:29,440 --> 00:00:32,610
+Each device lifts out what it needs, drops
+in its reply,
+
+11
+00:00:32,650 --> 00:00:34,482
+and the train is already gone.
+
+12
+00:00:35,332 --> 00:00:37,322
+The principle is older than the name.
+
+13
+00:00:37,592 --> 00:00:41,422
+In 1989, the German company Beckhoff used
+it in Lightbus,
+
+14
+00:00:41,542 --> 00:00:42,962
+a network of optical fibre.
+
+15
+00:00:43,432 --> 00:00:48,042
+In April 2003, at the Hannover fair, that
+principle met ordinary Ethernet,
+
+16
+00:00:48,182 --> 00:00:49,482
+and EtherCAT was born.
+
+17
+00:00:49,992 --> 00:00:52,852
+That November, thirty-three members
+founded a group to share it.
+
+18
+00:00:53,192 --> 00:00:55,812
+By 2007, it was an international standard.
+
+19
+00:00:56,562 --> 00:00:58,462
+The science is in the timing.
+
+20
+00:00:59,012 --> 00:01:01,042
+Even a signal in a wire takes time:
+
+21
+00:01:01,502 --> 00:01:04,042
+about five billionths of a second for
+every metre.
+
+22
+00:01:04,612 --> 00:01:08,902
+So the network measures its own delays,
+and adjusts every clock along the line.
+
+23
+00:01:09,542 --> 00:01:13,202
+The result: devices that agree to within a
+millionth of a second.
+
+24
+00:01:13,952 --> 00:01:15,812
+That is why science uses it.
+
+25
+00:01:16,402 --> 00:01:15,812
+In Sweden,
+
+26
+00:01:16,402 --> 00:01:21,572
+it drives motion along the accelerator of
+the European Spallation Source.
+
+27
+00:01:22,122 --> 00:01:25,422
+In Chile, the Giant Magellan Telescope is
+designed around it:
+
+28
+00:01:25,792 --> 00:01:29,842
+more than three thousand axes of motion,
+working as one instrument.
+
+29
+00:01:30,492 --> 00:01:33,872
+And in factories, the same idea keeps
+robots in step.
+
+30
+00:01:34,262 --> 00:01:37,572
+More than a hundred million EtherCAT nodes
+have been installed so far.
+
+31
+00:01:38,122 --> 00:01:39,112
+One message.
+
+32
+00:01:39,182 --> 00:01:40,012
+One line.
+
+33
+00:01:40,272 --> 00:01:41,852
+Everything moves together.
+
