@@ -1,7 +1,8 @@
 # One message, one line: a short film about EtherCAT
 
-A 1:46 narrated 3D explainer: the idea, the history, the science of the timing,
-and how big science and factories use it. Modelled, animated and rendered in
+A three-minute narrated 3D explainer: the idea, the history, the science of the
+timing, how big science and factories use it, and why it matters so much in
+humanoid robots. Modelled, animated and rendered in
 Blender from Python; narrated with Gemini TTS (voice "Charon").
 
 ## Rebuild it
@@ -10,8 +11,8 @@ Blender from Python; narrated with Gemini TTS (voice "Charon").
 pip install bpy numpy scipy                        # Blender 5.x as a module, Python 3.13
 GEMINI_API_KEY=... python3 film/narrate.py         # optional: the voice clips are already in audio/
 python3 film/score.py                              # audio/mix.wav, subtitles.srt
-python3 film/build.py ethercat.blend               # the whole film as one keyframed scene
-python3 film/render.py ethercat.blend frames 1-2551   # resumable; about 2 s a frame on 4 cores
+python3 film/build.py ethercat.blend               # the whole film as one keyframed scene; add e.g. "body,step" to build only those
+python3 film/render.py ethercat.blend frames 1-4417   # resumable; about 2 s a frame on 4 cores
 film/finish.sh frames ethercat.mp4
 ```
 
@@ -20,7 +21,8 @@ film/finish.sh frames ethercat.mp4
 | `script.json` | Narration text, voice and model |
 | `timeline.py` | Start of every segment, worked out from the length of each voice clip |
 | `kit.py` | Painted-light materials, projected shadows, keyframe baking |
-| `build.py` | The eight sets, their motion and the camera |
+| `build.py` | The eleven sets, their motion and the camera |
+| `humanoid.py` | The jointed humanoid and its leg kinematics |
 | `score.py` | Synthesised music and effects, voice mix, subtitles |
 
 Cue times inside a set (for example the plug clicking home on "met ordinary
@@ -40,6 +42,15 @@ The Gemini free tier allows about ten requests a day per TTS model.
 | European Spallation Source uses EtherCAT for the accelerator's actuators | [ICALEPCS 2019, WEPHA046](https://accelconf.web.cern.ch/icalepcs2019/papers/wepha046.pdf), [ICALEPCS 2017, MOCPL05](https://accelconf.web.cern.ch/icalepcs2017/papers/mocpl05.pdf) |
 | Giant Magellan Telescope designed around EtherCAT, more than 3,000 axes | [Beckhoff / GMTO, 2020](https://www.beckhoff.com/en-us/company/news/giant-magellan-telescope-with-site-wide-real-time-connectivity-and-3-000-precisely-controlled-servo-axes.html) |
 | More than 100 million nodes installed (105.2 million, April 2026) | [Wiley Industry News](https://wileyindustrynews.com/en/news/ethercat-passes-the-100-million-mark) |
+
+| Humanoids: 32 joints, EtherCAT, control loop at 1 kHz or faster | [PAL Robotics, TALOS datasheet](https://pal-robotics.com/wp-content/uploads/2024/05/Datasheet-TALOS.pdf) |
+| LOLA at TU Munich runs on EtherCAT | [Sygulla et al., An EtherCAT-Based Real-Time Control System Architecture for Humanoid Robots](https://mediatum.ub.tum.de/doc/1394924/document.pdf) |
+| Several AgiBot models use EtherCAT, for its real-time behaviour and low latency at the joints | [ETG press release, 9,000th member](https://www.pressebox.de/inaktiv/ethercat-technology-group-nuremberg/agibot-ist-9-000-mitglied-der-ethercat-technology-group/boxid/1320621) (German) |
+| Synchronised data transfer is "critically important for stable and robust control"; daisy-chained leg controllers | [PANDORA humanoid, arXiv 2407.18558](https://arxiv.org/pdf/2407.18558) |
+
+The fall caused by one late reading is a dramatisation: real robots filter and
+cross-check their sensors. The three named humanoids are shown as one generic
+figure, not as likenesses.
 
 The models are illustrations, not engineering drawings. EtherCAT is a registered
 trademark of Beckhoff Automation; this film is independent of Beckhoff and the ETG.

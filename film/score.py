@@ -4,7 +4,7 @@ Everything except the voice is generated here with numpy, so there is nothing
 to license. Effects are cued from the same timeline the picture is built on.
 Also writes the subtitles.   Output: audio/mix.wav, subtitles.srt
 """
-import os, re, textwrap, wave
+import itertools, os, re, textwrap, wave
 import numpy as np
 from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 import timeline as TL
@@ -97,6 +97,7 @@ def hit_all(at, g=1.0):
 
 # ------------------------------------------------------------------- score
 f, p, tr, h, c, e, g, r, o = (S[k] for k in ("field", "polling", "train", "history", "clocks", "ess", "gmt", "robots", "outro"))
+bo, ba, la, sp, wh = (S[k] for k in ("body", "balance", "late", "step", "who"))
 END = TL.TOTAL
 pad(["D2", "A2", "E3", "F3"], 0.0, p - 0.6, 0.045, attack=2.0)
 pad(["A#1", "F2", "D3", "A3"], p - 0.4, tr - 0.6, 0.042)
@@ -108,7 +109,15 @@ pad(["E2", "B2", "G3", "D4"], c - 0.3, c + 12.3, 0.036, attack=2)
 pad(["D2", "A2", "F#3", "A3", "D4"], c + 12.8, e - 0.6, 0.045)
 pad(["B1", "F#2", "D3", "A3"], e - 0.3, g - 0.6, 0.044)
 pad(["G2", "D3", "A3", "B3"], g - 0.3, r - 0.7, 0.036)
-pad(["A2", "E3", "B3", "C#4"], r - 0.3, o - 0.6, 0.042)
+pad(["A2", "E3", "B3", "C#4"], r - 0.3, bo - 0.8, 0.042)
+pad(["D2", "A2", "E3", "F#3"], bo - 0.3, bo + 11.8, 0.036, attack=2)
+pad(["B1", "F#2", "D3", "A3"], bo + 12.0, ba - 0.4, 0.042)
+pad(["G2", "D3", "A3", "B3"], ba, la - 0.4, 0.036)
+pad(["E2", "B2", "F3", "A#3"], la, la + 9.8, 0.040, attack=3, release=1.2)  # uneasy, then nothing
+pad(["D2", "A2", "E3", "F#3"], sp + 2.2, sp + 11.2, 0.038, attack=1.6)
+pad(["G2", "D3", "B3", "D4"], sp + 11.25, wh - 0.6, 0.050, attack=0.3)
+pad(["D2", "A2", "D3", "F#3"], wh - 0.3, wh + 10.3, 0.040)
+pad(["A2", "E3", "A3", "C#4"], wh + 10.6, o - 0.4, 0.045, attack=0.6)
 pad(["D2", "A2", "D3", "F#3", "A3", "E4"], o + 2.1, END - 1.6, 0.060, attack=0.25, release=2.0)
 pulse(["D4", "A4", "E4", "F#4", "A4", "D5", "A4", "E4"], tr + 2.2, h - 0.8, 0.25, 0.060)
 pulse(["D4", "F#4", "A4", "F#4"], h + 1.8, h + 7.4, 0.5, 0.045)
@@ -116,7 +125,10 @@ pulse(["D4", "G4", "B4", "G4"], h + 7.9, h + 14.0, 0.5, 0.045)
 pulse(["C#4", "E4", "A4", "E4"], h + 14.3, h + 17.3, 0.25, 0.040)
 pulse(["D4", "F#4", "A4", "D5"], h + 17.6, c - 0.8, 0.25, 0.045)
 pulse(["B3", "F#4", "D4", "A4"], e, g - 0.8, 0.25, 0.045)
-pulse(["A3", "E4", "C#4", "B4"], r, o - 0.8, 0.25, 0.055)
+pulse(["A3", "E4", "C#4", "B4"], r, bo - 0.9, 0.25, 0.055)
+pulse(["D4", "F#4", "A4", "D5", "A4", "F#4"], bo + 12.3, ba - 0.6, 0.25, 0.050)
+pulse(["D4", "A4", "F#4", "A4"], wh + 4.4, wh + 10.4, 0.25, 0.042)
+pulse(["A3", "E4", "A4", "C#5"], wh + 10.7, o - 0.5, 0.25 * 1.0, 0.060)
 
 # ----------------------------------------------------------------- effects
 # 1: a thousand parts, each to its own time - then together
@@ -198,7 +210,58 @@ for k in range(5):
             put(clack(fr, 0.1), r + at + q * 1.7, amp, 0, 0.3)
 put(thud(52, 0.7), r + 3.85, 0.45, 0, 0.35), put(mallet(note("A4"), 1.2), r + 3.85, 0.10, 0, 0.5)
 
-# 9: one line, then everything
+# 9: a body on one line
+for i in range(17):
+    put(mallet(note(["D4", "E4", "F#4", "A4", "B4"][i % 5]) * 2 ** (i // 5 / 1), 0.4, 0.5), bo + 6.35 + 0.10 * i, 0.034, -0.5 + 0.06 * i, 0.4)
+put(thud(70), bo + 8.0, 0.25, 0.4)
+for at, fr in ((8.8, 900), (9.6, 1500), (10.5, 2300)):
+    put(clack(fr, 0.12), bo + at, 0.22, 0.4, 0.4)
+put(swell(6.4, 200, 1800, 0.85), bo + 12.4, 0.035, 0, 0.6)
+put(mallet(note("D5"), 2.0), bo + 18.7, 0.09, 0, 0.7)
+
+# standing still is not still: the message is its heartbeat
+PERIOD = 0.62
+for k in range(int((la + 11.4) / PERIOD) + 1):
+    at = k * PERIOD
+    if ba + 0.4 < at < la + 11.0:
+        put(thud(96, 0.22), at, 0.13, 0, 0.2)
+        if at > la + 3.6:  # one reading comes in late
+            put(clack(1300, 0.08), at + 0.05 + min(0.24, 0.05 * (at - la - 3.6)), 0.11, 0.5, 0.4)
+tt = T(3.6)
+lean = np.interp(tt, [0, 2.3, 3.4], [0, 1, 0])
+put(fade(np.sin(2 * np.pi * np.cumsum(170 + 120 * lean) / SR) * lean ** 1.5, 0.05, 0.05), ba + 3.1, 0.055, 0.3, 0.6)
+put(thud(80), ba + 5.75, 0.28)
+tt = T(1.9)
+put(rng.standard_normal(len(tt)) * (np.sin(2 * np.pi * 27 * tt) > 0.93) * np.sin(np.pi * tt / 1.9), ba + 7.3, 0.030, 0, 0.3)
+put(mallet(note("B4"), 0.9), ba + 9.4, 0.08, -0.3, 0.5), put(mallet(note("D5"), 0.9), ba + 12.9, 0.09, 0.3, 0.5)
+
+# the fall, and the silence after it
+tt = T(6.2)
+rock = np.abs(np.sin(3.1 * (tt + 0.05))) * (tt / 6.2) ** 1.3
+put(fade(np.sin(2 * np.pi * np.cumsum(150 + 90 * rock) / SR) * rock, 0.05, 0.05), la + 4.0, 0.050, -0.2, 0.5)
+put(swell(1.45, 150, 1400, 0.93), la + 10.2, 0.16, -0.2, 0.3)
+put(thud(44, 1.1), la + 11.6, 0.85, -0.3, 0.45), put(clack(500, 0.2), la + 11.61, 0.45, -0.3, 0.4)
+put(thud(60, 0.5), la + 11.98, 0.28, -0.4, 0.4)
+
+# one good step
+put(thud(58, 0.8), sp + 2.25, 0.60, 0.1, 0.35), put(clack(700, 0.1), sp + 2.25, 0.22, 0.1)
+for at, n in ((3.3, "D4"), (6.2, "F#4"), (7.35, "A4"), (8.8, "D5"), (8.95, "E5")):
+    put(mallet(note(n), 1.1), sp + at, 0.10, 0.1, 0.5)
+put(swell(0.8, 500, 3200), sp + 4.2, 0.05, 0, 0.5), put(swell(0.9, 500, 3200), sp + 5.15, 0.05, 0, 0.5)
+put(thud(58, 0.8), sp + 11.25, 0.55, 0.2, 0.35)
+for i, n in enumerate(("G4", "B4", "D5")):
+    put(mallet(note(n), 1.6), sp + 11.3 + 0.03 * i, 0.09, -0.3 + 0.3 * i, 0.6)
+
+# the ones built this way, then all of them at a run
+for at, n, pan in ((4.65, "A4", -0.6), (6.35, "D5", 0), (7.75, "F#5", 0.6)):
+    put(mallet(note(n), 1.6), wh + at, 0.12, pan, 0.6), put(thud(80, 0.4), wh + at, 0.20, pan)
+k = 1
+while 10.7 + k / 2.7 < TL.DUR["who"] + 0.4:
+    put(thud(74, 0.3), wh + 10.7 + k / 2.7, 0.30 * min(1, k / 3), 0.4 * (-1) ** k, 0.25)
+    put(clack(900, 0.06), wh + 10.7 + k / 2.7, 0.07 * min(1, k / 3), 0.4 * (-1) ** k, 0.25)
+    k += 1
+
+# 10: one line, then everything
 for i in range(40):
     put(mallet(note("D4") * 2 ** (i / 40), 0.3, 0.3), o + 0.05 + 1.5 * i / 40, 0.028, -0.8 + 0.04 * i, 0.4)
 hit_all(o + 2.36, 1.1)
@@ -266,22 +329,23 @@ for s in TL.CFG["segments"]:
     for sent in re.findall(r"[^.]+(?:\.(?=\S)[^.]*)*\.", s["text"]):
         chunk = ""
         for piece in re.split(r"(?<=[,:]) ", sent.strip()):
-            if chunk and len(chunk) + len(piece) > 78:
+            if chunk and (len(chunk) + len(piece) > 78 or chunk[-1] == ":" and len(chunk) > 25):
                 parts.append(chunk)
                 chunk = piece
             else:
                 chunk = (chunk + " " + piece).strip()
         parts.append(chunk)
     x, sr = clips[s["id"]]
-    length, gaps = len(x) / sr, pauses(x, sr)
-    total, done, cuts = sum(map(len, parts)), 0, [(0, 0)]
-    for q in parts[:-1]:
-        done += len(q)
-        guess = length * done / total
-        cuts.append(min(gaps, key=lambda z: abs((z[0] + z[1]) / 2 - guess)))
-    cuts.append((length, length))
+    length = len(x) / sr
+    gaps = [z for z in pauses(x, sr) if z[0] > 0.2 and z[1] < length - 0.1]
+    # each break takes its own pause, in order: nearest to where the text predicts, longer ones preferred
+    guess = [length * n / sum(map(len, parts)) for n in itertools.accumulate(map(len, parts[:-1]))]
+    best = min(itertools.combinations(gaps, len(guess)),
+               key=lambda c: sum((sum(z) / 2 - g_) ** 2 - 0.8 * (z[1] - z[0]) for z, g_ in zip(c, guess)))
+    cuts = [(0, 0), *best, (length, length)]
     for i, q in enumerate(parts):
         cues.append((S[s["id"]] + cuts[i][1], S[s["id"]] + cuts[i + 1][0] + 0.15, q))
+assert all(a < b for a, b, _ in cues) and all(p_[1] <= q_[0] + 0.16 for p_, q_ in zip(cues, cues[1:]))
 with open(os.path.join(HERE, "subtitles.srt"), "w") as fh:
     for i, (a, b, q) in enumerate(cues, 1):
         fh.write(f"{i}\n{stamp(a)} --> {stamp(b)}\n" + "\n".join(textwrap.wrap(q, 42)) + "\n\n")

@@ -4,12 +4,14 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 frames=$1 out=$2
-# first and last frame of the night sets, where lamps may glow
-read -r n0 n1 < <(cd "$here" && python3 -c "import timeline as t; print(t.frames('clocks')[0]-1, t.frames('gmt')[1]-1)")
+# frames of the night sets, where lamps may glow
+night=$(cd "$here" && python3 -c "
+import timeline as t
+print('+'.join('between(n,%d,%d)' % (t.frames(a)[0] - 1, t.frames(b)[1] - 1) for a, b in (('clocks', 'gmt'), ('body', 'late'))))")
 last=$(cd "$here" && python3 -c "import timeline as t; print(t.FRAMES)")
 grade="format=gbrp,split[a][b];\
 [b]curves=all='0/0 0.5/0 1/1',scale=480:-2,gblur=sigma=7,scale=1920:1080:flags=bicubic[glow];\
-[a][glow]blend=all_mode=screen:all_opacity=0.55:enable='between(n,$n0,$n1)',\
+[a][glow]blend=all_mode=screen:all_opacity=0.55:enable='$night',\
 vignette=angle=PI/9,noise=alls=2:allf=t,\
 fade=t=in:st=0:d=0.5:color=0xD3D9D5,fade=t=out:st=$(python3 -c "print($last/24-0.9)"):d=0.9:color=0xD3D9D5,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]"
 ffmpeg -v error -stats -y -framerate 24 -start_number 1 -i "$frames/%05d.png" \

@@ -108,11 +108,11 @@ millionth of a second.
 That is why science uses it.
 
 25
-00:01:16,402 --> 00:01:15,812
+00:01:16,402 --> 00:01:17,102
 In Sweden,
 
 26
-00:01:16,402 --> 00:01:21,572
+00:01:17,202 --> 00:01:21,572
 it drives motion along the accelerator of
 the European Spallation Source.
 
@@ -137,14 +137,124 @@ More than a hundred million EtherCAT nodes
 have been installed so far.
 
 31
-00:01:38,122 --> 00:01:39,112
-One message.
+00:01:38,322 --> 00:01:41,122
+But the hardest test is a robot shaped
+like us.
 
 32
-00:01:39,182 --> 00:01:40,012
-One line.
+00:01:41,542 --> 00:01:44,392
+A full-size humanoid has thirty joints or
+more,
 
 33
-00:01:40,272 --> 00:01:41,852
+00:01:44,732 --> 00:01:46,712
+and every joint is a device on the line:
+
+34
+00:01:47,112 --> 00:01:49,952
+a motor, its sensors, and a small
+computer.
+
+35
+00:01:50,582 --> 00:01:55,912
+One thin cable leaves the chest and runs
+from joint to joint,
+
+36
+00:01:56,092 --> 00:01:57,332
+down each arm and each leg.
+
+37
+00:01:57,882 --> 00:02:00,712
+It matters, because standing still is not
+still.
+
+38
+00:02:01,142 --> 00:02:04,742
+A humanoid is always starting to fall, and
+always catching itself.
+
+39
+00:02:05,202 --> 00:02:08,982
+So, about a thousand times a second, the
+controller reads every joint,
+
+40
+00:02:09,032 --> 00:02:12,932
+works out where the weight is going, and
+sends every motor a new command.
+
+41
+00:02:13,382 --> 00:02:16,342
+And those readings must come from the same
+instant.
+
+42
+00:02:16,762 --> 00:02:20,872
+If one knee reports late, the robot is
+balancing a body that has already moved.
+
+43
+00:02:21,322 --> 00:02:25,382
+It corrects the wrong pose, and a small
+wobble becomes a fall.
+
+44
+00:02:26,732 --> 00:02:28,572
+Now watch one good step.
+
+45
+00:02:28,942 --> 00:02:30,062
+The foot lands.
+
+46
+00:02:30,152 --> 00:02:31,432
+The ankle feels it first.
+
+47
+00:02:31,692 --> 00:02:35,282
+In the very next message, the knee
+softens, the hip takes the weight,
+
+48
+00:02:35,482 --> 00:02:37,502
+and the arms swing to steady the body.
+
+49
+00:02:38,032 --> 00:02:40,092
+Thirty joints, one reaction.
+
+50
+00:02:40,842 --> 00:02:43,102
+Not every humanoid uses EtherCAT.
+
+51
+00:02:43,272 --> 00:02:44,852
+Some run on simpler networks.
+
+52
+00:02:45,182 --> 00:02:46,962
+But Talos in Barcelona, Lola in Munich,
+
+53
+00:02:46,972 --> 00:02:51,192
+and several of AgiBot's robots in China
+are built on it.
+
+54
+00:02:51,592 --> 00:02:55,122
+The faster a robot has to react, the less
+it can afford to wait.
+
+55
+00:02:55,872 --> 00:02:56,862
+One message.
+
+56
+00:02:56,932 --> 00:02:57,762
+One line.
+
+57
+00:02:58,022 --> 00:02:59,602
 Everything moves together.
 

@@ -12,6 +12,16 @@
   {"id": "ess",      "text": "That is why science uses it. In Sweden, it drives motion along the accelerator of the European Spallation Source."},
   {"id": "gmt",      "text": "In Chile, the Giant Magellan Telescope is designed around it: more than three thousand axes of motion, working as one instrument."},
   {"id": "robots",   "text": "And in factories, the same idea keeps robots in step. More than a hundred million EtherCAT nodes have been installed so far."},
+  {"id": "body", "model": "gemini-3.8-flash-lite-tts", "say": ["EtherCAT", "Ether-Cat"],
+                     "text": "But the hardest test is a robot shaped like us. A full-size humanoid has thirty joints or more, and every joint is a device on the line: a motor, its sensors, and a small computer. One thin cable leaves the chest and runs from joint to joint, down each arm and each leg."},
+  {"id": "balance", "model": "gemini-3.8-flash-lite-tts", "say": ["EtherCAT", "Ether-Cat"],
+                     "text": "It matters, because standing still is not still. A humanoid is always starting to fall, and always catching itself. So, about a thousand times a second, the controller reads every joint, works out where the weight is going, and sends every motor a new command."},
+  {"id": "late", "model": "gemini-3.8-flash-lite-tts", "say": ["EtherCAT", "Ether-Cat"],
+                     "text": "And those readings must come from the same instant. If one knee reports late, the robot is balancing a body that has already moved. It corrects the wrong pose, and a small wobble becomes a fall."},
+  {"id": "step", "model": "gemini-3.8-flash-lite-tts", "say": ["EtherCAT", "Ether-Cat"],
+                     "text": "Now watch one good step. The foot lands. The ankle feels it first. In the very next message, the knee softens, the hip takes the weight, and the arms swing to steady the body. Thirty joints, one reaction."},
+  {"id": "who", "model": "gemini-3.8-flash-lite-tts", "say": ["EtherCAT", "Ether-Cat"],
+                     "text": "Not every humanoid uses EtherCAT. Some run on simpler networks. But Talos in Barcelona, Lola in Munich, and several of AgiBot's robots in China are built on it. The faster a robot has to react, the less it can afford to wait."},
   {"id": "outro",    "text": "One message. One line. Everything moves together."}
  ]
 }
