@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(HERE, "script.json")))
 FPS = CFG["fps"]
 LEAD, TAIL = 1.3, 4.6
-GAP = {"field": 0.8, "polling": 0.8, "train": 1.0, "history": 0.9, "clocks": 0.9, "ess": 0.7, "gmt": 0.8, "robots": 0.9, "body": 0.7, "balance": 0.6,
+GAP = {"field": 0.8, "polling": 0.8, "train": 1.0, "history": 0.9, "clocks": 0.9, "ess": 0.7, "gmt": 0.8, "robots": 0.9, "shape": 2.7, "joint": 2.4, "line": 2.9, "balance": 0.6,
        "late": 1.5, "step": 0.9, "who": 0.9}
 CUT = 0.45  # picture cuts this long before the voice comes in
 

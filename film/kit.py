@@ -1,15 +1,10 @@
-"""Small toolkit on top of bpy: painted-light materials, shared meshes,
-projected shadows, and baking of plain Python motion into keyframes.
-
-Nothing here uses lamps. Light is painted by the shader and shadows are the
-geometry itself, sheared flat onto the floor. That keeps every pixel
-noise-free at a handful of samples, so the film renders on a CPU without a denoiser.
+"""Small toolkit on top of bpy: palette, easing, a terse shader-graph builder,
+shared meshes, stages, and baking of plain Python motion into keyframes.
+Light and materials live in look.py.
 """
 import math
 import bpy
 from mathutils import Matrix, Vector
-
-LIGHT = Vector((-0.50, -0.42, 0.76)).normalized()
 
 
 def srgb(h):
@@ -106,58 +101,6 @@ class Nodes:
         self.set(n.inputs[0], f), self.set(n.inputs[6], a), self.set(n.inputs[7], b)
         return n.outputs[2]
 
-    def emit(self, col):
-        e, o = self.add("ShaderNodeEmission"), self.add("ShaderNodeOutputMaterial")
-        self.set(e.inputs[0], col)
-        self.t.links.new(e.outputs[0], o.inputs[0])
-        self.mat.cycles.emission_sampling = "NONE"
-        return self.mat
-
-
-def paint(name, dark, light, spec=0.35, rim=(0, 0, 0), ao=0.72, ao_h=0.9):
-    """Everything solid. Colour and flatness come from the object's own colour:
-    rgb = enamel, alpha = 1 shaded .. 0 self-lit."""
-    g = Nodes(name)
-    info = g.add("ShaderNodeObjectInfo")
-    geo = g.add("ShaderNodeNewGeometry")
-    N, I, P = geo.outputs["Normal"], geo.outputs["Incoming"], geo.outputs["Position"]
-    ndl = g.vec("DOT_PRODUCT", N, tuple(LIGHT), out="Value")
-    half = g.math("MULTIPLY_ADD", ndl, 0.5, 0.5, clamp_=True)
-    ramp = g.math("POWER", half, 1.35)
-    lit = g.mixc(1.0, info.outputs["Color"], g.mixc(ramp, (*dark, 1), (*light, 1)), "MULTIPLY")
-    # grounding: a soft darkening towards the floor
-    sep = g.add("ShaderNodeSeparateXYZ")
-    g.set(sep.inputs[0], P)
-    near = g.math("DIVIDE", sep.outputs[2], ao_h, clamp_=True)
-    near = g.math("MULTIPLY_ADD", g.math("POWER", near, 0.6), 1 - ao, ao)
-    lit = g.vec("SCALE", lit)
-    g.set(lit.node.inputs["Scale"], near)
-    # lacquer highlight
-    refl = g.vec("REFLECT", g.vec("SCALE", I), N)
-    refl.node.inputs[0].links[0].from_node.inputs["Scale"].default_value = -1
-    s = g.math("MAXIMUM", g.vec("DOT_PRODUCT", refl, tuple(LIGHT), out="Value"), 0.0)
-    s = g.math("MULTIPLY", g.math("POWER", s, 28.0), spec)
-    lit = g.mixc(1.0, lit, g.mixc(s, (0, 0, 0, 1), (1, 1, 1, 1)), "ADD")
-    if any(rim):
-        lw = g.add("ShaderNodeLayerWeight")
-        lw.inputs[0].default_value = 0.35
-        lit = g.mixc(1.0, lit, g.mixc(g.math("POWER", lw.outputs["Facing"], 2.2), (0, 0, 0, 1), (*rim, 1)), "ADD")
-    return g.emit(g.mixc(info.outputs["Alpha"], info.outputs["Color"], lit))
-
-
-def flat(name, col):
-    return Nodes(name).emit((*col, 1))
-
-
-def floor_mat(name, near, far, r0, r1, centre=(0, 0)):
-    """Flat floor that melts into the background colour with distance."""
-    g = Nodes(name)
-    geo = g.add("ShaderNodeNewGeometry")
-    d = g.vec("LENGTH", g.vec("SUBTRACT", geo.outputs["Position"], (*centre, 0)), out="Value")
-    k = g.math("DIVIDE", g.math("SUBTRACT", d, r0), r1 - r0, clamp_=True)
-    k = g.math("SMOOTH_MIN", k, 1.0, 0.2)
-    return g.emit(g.mixc(k, (*near, 1), (*far, 1)))
-
 
 # ---------------------------------------------------------------- meshes
 def _mesh(name, bevel=0.0, seg=3, smooth=35):
@@ -228,26 +171,31 @@ class Stage:
     """One set: a collection of objects standing at its own place in the world,
     visible only during its own frame range."""
 
-    def __init__(self, name, origin, ranges, material, shadow=None, floor=None, shadow_z=0.004):
+    def __init__(self, name, origin, ranges, L, light, floor, dusk=False):
         self.name, self.o, self.ranges = name, Vector(origin), ranges
+        self.L, self.light, self.dusk = L, light, dusk
         self.col = bpy.data.collections.new(name)
         bpy.context.scene.collection.children.link(self.col)
         self.root = bpy.data.objects.new(name + ".root", None)
         self.root.location = origin
         self.col.objects.link(self.root)
-        self.mat, self.shadow = material, shadow
-        lx, ly, lz = LIGHT
-        self.proj = Matrix(((1, 0, -lx / lz, 0), (0, 1, -ly / lz, 0), (0, 0, 1e-4, shadow_z), (0, 0, 0, 1)))
-        self.twins = {}
-        if floor:
-            bpy.ops.mesh.primitive_plane_add(size=800)
-            ob = bpy.context.object
-            me = ob.data
-            bpy.data.objects.remove(ob)
-            me.materials.append(floor)
-            f = bpy.data.objects.new(name + ".floor", me)
-            f.parent = self.root
-            self.col.objects.link(f)
+        self.mat = L.lamp if dusk else L.enamel
+        bpy.ops.mesh.primitive_plane_add(size=1600)
+        ob = bpy.context.object
+        me = ob.data
+        bpy.data.objects.remove(ob)
+        me.materials.append(floor)
+        self.floor = bpy.data.objects.new(name + ".floor", me)
+        self.floor.parent = self.root
+        self.col.objects.link(self.floor)
+
+    def _stuff(self, col, lit):
+        """What a part is made of, unless told: steel is metal, ink is rubber."""
+        if lit > 0 and col is STEEL:
+            return self.L.metal
+        if lit > 0 and col is INK:
+            return self.L.rubber
+        return self.mat
 
     def put(self, data, loc=(0, 0, 0), col=GREEN, lit=1.0, rot=(0, 0, 0), scale=1.0, shadow=True,
             parent=None, mat=None, name=None):
@@ -261,34 +209,22 @@ class Stage:
         self.col.objects.link(ob)
         if data is not None:
             ob.material_slots[0].link = "OBJECT"
-            ob.material_slots[0].material = mat or self.mat
-        if shadow and self.shadow and (parent is None or parent in self.twins):
-            self._twin(ob, parent)
+            ob.material_slots[0].material = mat or self._stuff(col, lit)
+            if not shadow and lit == 0:  # lamps and drawn marks cast none
+                ob.visible_shadow = False
         return ob
 
-    def _twin(self, ob, parent):
-        t = bpy.data.objects.new(ob.name + ".shadow", ob.data)
-        if parent:
-            t.parent = self.twins[parent]
-        else:
-            t.parent = self.root
-            t.matrix_parent_inverse = self.proj  # the shear lives in the parent inverse
-        t.location, t.rotation_euler, t.scale = ob.location, ob.rotation_euler, ob.scale
-        self.col.objects.link(t)
-        if ob.data is not None:
-            t.material_slots[0].link = "OBJECT"
-            t.material_slots[0].material = self.shadow
-        self.twins[ob] = t
-
-    def text(self, s, loc, size=1.0, col=INK, rot=(0, 0, 0), align="LEFT", font="semi", extrude=0.0, lit=0.0,
+    def text(self, s, loc, size=1.0, col=INK, rot=(0, 0, 0), align="LEFT", font="semi", extrude=0.0, lit=None,
              shadow=False, parent=None, bevel=0.0):
         cu = bpy.data.curves.new("txt " + s[:18], "FONT")
         cu.body, cu.size, cu.align_x, cu.font = s, size, align, FONTS[font]
         cu.extrude, cu.bevel_depth, cu.resolution_u = extrude, bevel, 6
         cu.materials.append(None)
+        if lit is None:  # paint by day, lamps by night
+            lit = 0.0 if self.dusk else 1.0
         # lettering painted on the floor is stretched, like road markings, to read upright from the camera
         k = (1, FLOOR_STRETCH, 1) if not any(rot) else 1.0
-        return self.put(cu, loc, col, lit, rot, scale=k, shadow=shadow, parent=parent)
+        return self.put(cu, loc, col, lit, rot, scale=k, shadow=shadow, parent=parent, mat=self.mat if any(rot) else self.L.paint)
 
 
 FONTS = {}
@@ -330,7 +266,9 @@ class Bake:
         for (ob, path, idx), s in self.ch.items():
             if max(v for _, v in s) - min(v for _, v in s) < 1e-7:
                 if idx < 0:
-                    setattr(ob, path, type(getattr(ob, path))(s[0][1]))
+                    head, _, tail = path.rpartition(".")
+                    own = ob.path_resolve(head) if head else ob
+                    setattr(own, tail, type(getattr(own, tail))(s[0][1]))
                 else:
                     ob.path_resolve(path)[idx] = s[0][1]
                 continue
@@ -346,14 +284,3 @@ class Bake:
             fc.update()
             total += len(s)
         return total
-
-
-def share_actions(stage):
-    """Shadows follow their owners by reusing the very same action."""
-    for ob, t in stage.twins.items():
-        t.location, t.rotation_euler, t.scale = ob.location, ob.rotation_euler, ob.scale
-        a = ob.animation_data and ob.animation_data.action
-        if a:
-            ad = t.animation_data_create()
-            ad.action = a
-            ad.action_slot = ob.animation_data.action_slot

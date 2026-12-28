@@ -1,0 +1,855 @@
+[
+{
+"name": "x1-body",
+"parent": null,
+"pos": [
+0.0,
+0.0,
+0.8
+],
+"quat": null,
+"axis": null,
+"parts": [
+{
+"mesh": "base_link_simple.stl",
+"pos": [
+0,
+0,
+0
+],
+"quat": null
+}
+]
+},
+{
+"name": "body_yaw",
+"parent": "x1-body",
+"pos": [
+0.00245,
+0.0,
+0.115534
+],
+"quat": [
+1.0,
+0.0,
+0.0,
+-2.3e-05
+],
+"axis": null,
+"parts": [
+{
+"mesh": "lumber_yaw.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "body_roll",
+"parent": "body_yaw",
+"pos": [
+0.0,
+0.0,
+0.0405
+],
+"quat": [
+0.5,
+0.5,
+-0.5,
+-0.5
+],
+"axis": null,
+"parts": [
+{
+"mesh": "lumber_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "body_pitch",
+"parent": "body_roll",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": [
+0.707107,
+0.0,
+0.707107,
+0.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "lumber_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_shoulder_pitch",
+"parent": "body_pitch",
+"pos": [
+0.0,
+0.256,
+-0.1458
+],
+"quat": [
+0.0,
+0.0,
+0.0,
+-1.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "left_shoulder_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_shoulder_roll",
+"parent": "left_shoulder_pitch",
+"pos": [
+-0.0313,
+0.0,
+-0.0592
+],
+"quat": [
+0.707105,
+0.0,
+-0.707108,
+0.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "left_shoulder_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_shoulder_yaw",
+"parent": "left_shoulder_roll",
+"pos": [
+0.0,
+0.1252,
+-0.0313
+],
+"quat": [
+0.5,
+0.5,
+0.5,
+-0.5
+],
+"axis": null,
+"parts": [
+{
+"mesh": "left_shoulder_yaw.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_elbow_pitch",
+"parent": "left_shoulder_yaw",
+"pos": [
+0.0,
+-0.031,
+-0.0365
+],
+"quat": [
+0.707107,
+-0.707107,
+0.0,
+0.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "left_elbow_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_elbow_yaw",
+"parent": "left_elbow_pitch",
+"pos": [
+0.0,
+0.117,
+0.031
+],
+"quat": [
+0.499999,
+0.499999,
+-0.500001,
+0.500001
+],
+"axis": null,
+"parts": [
+{
+"mesh": "left_elbow_yaw.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_wrist_pitch",
+"parent": "left_elbow_yaw",
+"pos": [
+0.006,
+0.0001,
+-0.1394
+],
+"quat": [
+0.707105,
+0.707108,
+0.0,
+0.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "left_wrist_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_wrist_roll",
+"parent": "left_wrist_pitch",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": [
+0.707106,
+1e-06,
+0.707108,
+1e-06
+],
+"axis": null,
+"parts": [
+{
+"mesh": "left_wrist_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_shoulder_pitch",
+"parent": "body_pitch",
+"pos": [
+0.0,
+0.256,
+0.1458
+],
+"quat": [
+-4e-06,
+1.0,
+0.0,
+0.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "right_shoulder_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_shoulder_roll",
+"parent": "right_shoulder_pitch",
+"pos": [
+0.0313,
+0.0,
+-0.0592
+],
+"quat": [
+-3e-06,
+0.707105,
+3e-06,
+0.707108
+],
+"axis": null,
+"parts": [
+{
+"mesh": "right_shoulder_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_shoulder_yaw",
+"parent": "right_shoulder_roll",
+"pos": [
+0.0,
+-0.1252,
+-0.0313
+],
+"quat": [
+0.707105,
+0.707108,
+0.0,
+0.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "right_shoulder_yaw.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_elbow_pitch",
+"parent": "right_shoulder_yaw",
+"pos": [
+-0.031,
+0.0,
+0.0365
+],
+"quat": [
+0.5,
+-0.5,
+0.5,
+-0.5
+],
+"axis": null,
+"parts": [
+{
+"mesh": "right_elbow_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_elbow_yaw",
+"parent": "right_elbow_pitch",
+"pos": [
+0.0,
+-0.117,
+0.031
+],
+"quat": [
+0.499999,
+-0.499999,
+-0.500001,
+-0.500001
+],
+"axis": null,
+"parts": [
+{
+"mesh": "right_elbow_yaw.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_wrist_pitch",
+"parent": "right_elbow_yaw",
+"pos": [
+0.006,
+0.0001,
+-0.1394
+],
+"quat": [
+0.707105,
+0.707108,
+0.0,
+0.0
+],
+"axis": null,
+"parts": [
+{
+"mesh": "right_wrist_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_wrist_roll",
+"parent": "right_wrist_pitch",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": [
+0.707106,
+1e-06,
+0.707108,
+1e-06
+],
+"axis": null,
+"parts": [
+{
+"mesh": "right_wrist_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_hip_pitch",
+"parent": "x1-body",
+"pos": [
+0.00245,
+0.092277,
+-0.012143
+],
+"quat": [
+0.65328,
+0.270599,
+-0.270598,
+0.653282
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "left_hip_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_hip_roll",
+"parent": "left_hip_pitch",
+"pos": [
+0.0,
+-0.0405,
+-0.0589
+],
+"quat": [
+0.653281,
+0.653281,
+0.270598,
+-0.270598
+],
+"axis": [
+0.0,
+0.0,
+-1.0
+],
+"parts": [
+{
+"mesh": "left_hip_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_hip_yaw",
+"parent": "left_hip_roll",
+"pos": [
+0.0,
+-0.083805,
+-0.0406
+],
+"quat": [
+0.707107,
+0.707107,
+0.0,
+0.0
+],
+"axis": [
+0.0,
+0.0,
+-1.0
+],
+"parts": [
+{
+"mesh": "left_hip_yaw.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_knee_pitch",
+"parent": "left_hip_yaw",
+"pos": [
+-0.0337,
+0.0,
+0.1422
+],
+"quat": [
+0.5,
+-0.5,
+0.5,
+-0.5
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "left_knee_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_ankle_pitch",
+"parent": "left_knee_pitch",
+"pos": [
+0.0,
+-0.30494,
+0.0336
+],
+"quat": [
+0.0,
+0.0,
+-1.0,
+0.0
+],
+"axis": [
+0.0,
+0.0,
+-1.0
+],
+"parts": [
+{
+"mesh": "left_ankle_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "left_ankle_roll",
+"parent": "left_ankle_pitch",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": [
+0.707107,
+0.0,
+0.707107,
+0.0
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "left_ankle_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_hip_pitch",
+"parent": "x1-body",
+"pos": [
+0.00245,
+-0.092277,
+-0.012143
+],
+"quat": [
+0.65328,
+-0.270599,
+-0.270598,
+-0.653282
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "right_hip_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_hip_roll",
+"parent": "right_hip_pitch",
+"pos": [
+0.0,
+0.0405,
+-0.0589
+],
+"quat": [
+0.653281,
+0.653281,
+0.270598,
+-0.270598
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "right_hip_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_hip_yaw",
+"parent": "right_hip_roll",
+"pos": [
+0.0,
+-0.077755,
+0.0406
+],
+"quat": [
+0.7071,
+-0.7071,
+-0.003044,
+0.003044
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "right_hip_yaw.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_knee_pitch",
+"parent": "right_hip_yaw",
+"pos": [
+-0.034775,
+0.0,
+-0.147956
+],
+"quat": [
+0.497843,
+0.502148,
+0.502148,
+0.497843
+],
+"axis": [
+0.0,
+0.0,
+-1.0
+],
+"parts": [
+{
+"mesh": "right_knee_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_ankle_pitch",
+"parent": "right_knee_pitch",
+"pos": [
+0.0,
+-0.30494,
+0.0336
+],
+"quat": [
+0.0,
+1.0,
+0.0,
+0.0
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "right_ankle_pitch.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+},
+{
+"name": "right_ankle_roll",
+"parent": "right_ankle_pitch",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": [
+0.707107,
+0.0,
+0.707107,
+0.0
+],
+"axis": [
+0.0,
+0.0,
+1.0
+],
+"parts": [
+{
+"mesh": "right_ankle_roll.stl",
+"pos": [
+0.0,
+0.0,
+0.0
+],
+"quat": null
+}
+]
+}
+]

@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
-# Grade the rendered frames, add sound and subtitles.
-#   film/finish.sh <frames dir> <out.mp4>
+# Finish the rendered frames: scale, vignette, grain, fades, sound and subtitles.
+# Light, bloom, motion blur and the ACES tone curve are already in the frames.
+#   film/finish.sh <frames dir> <out.mp4> [first frame] [last frame]
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 frames=$1 out=$2
-# frames of the night sets, where lamps may glow
-night=$(cd "$here" && python3 -c "
-import timeline as t
-print('+'.join('between(n,%d,%d)' % (t.frames(a)[0] - 1, t.frames(b)[1] - 1) for a, b in (('clocks', 'gmt'), ('body', 'late'))))")
-last=$(cd "$here" && python3 -c "import timeline as t; print(t.FRAMES)")
-grade="format=gbrp,split[a][b];\
-[b]curves=all='0/0 0.5/0 1/1',scale=480:-2,gblur=sigma=7,scale=1920:1080:flags=bicubic[glow];\
-[a][glow]blend=all_mode=screen:all_opacity=0.55:enable='$night',\
-vignette=angle=PI/9,noise=alls=2:allf=t,\
-fade=t=in:st=0:d=0.5:color=0xD3D9D5,fade=t=out:st=$(python3 -c "print($last/24-0.9)"):d=0.9:color=0xD3D9D5,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]"
-ffmpeg -v error -stats -y -framerate 24 -start_number 1 -i "$frames/%05d.png" \
-  -i "$here/audio/mix.wav" -i "$here/subtitles.srt" \
-  -filter_complex "[0:v]$grade;[1:a]loudnorm=I=-15:TP=-1.2:LRA=7,aresample=48000[s]" \
-  -map "[v]" -map "[s]" -map 2:s -frames:v "$last" \
-  -c:v libx264 -preset slow -crf 17 -tune animation -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
-  -c:a aac -b:a 224k -c:s mov_text -metadata:s:s:0 language=eng \
-  -metadata title="EtherCAT: one message, one line" -movflags +faststart "$out"
+total=$(cd "$here" && python3 -c "import timeline as t; print(t.FRAMES)")
+first=${3:-1} last=${4:-$total}
+n=$((last - first + 1))
+at() { python3 -c "print(round($1, 4))"; }
+grade="scale=1920:1080:flags=lanczos,format=gbrp,unsharp=5:5:0.35:3:3:0,vignette=angle=PI/11,noise=alls=3:allf=t,\
+fade=t=in:st=0:d=0.6:color=0x1A1210,fade=t=out:st=$(at "$n/24-1.0"):d=1.0:color=0x1A1210,\
+scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]"
+subs=(-i "$here/subtitles.srt") maps=(-map 2:s -c:s mov_text -metadata:s:s:0 language=eng)
+if [ "$first" != 1 ] || [ "$last" != "$total" ]; then subs=() maps=(); fi  # an excerpt goes without
+ffmpeg -v error -y -framerate 24 -start_number "$first" -i "$frames/%05d.png" \
+  -ss "$(at "($first-1)/24")" -t "$(at "$n/24")" -i "$here/audio/mix.wav" "${subs[@]}" \
+  -filter_complex "[0:v]$grade;[1:a]loudnorm=I=-15:TP=-1.2:LRA=7,aresample=48000,afade=t=in:d=0.1,afade=t=out:st=$(at "$n/24-0.4"):d=0.4[s]" \
+  -map "[v]" -map "[s]" "${maps[@]}" -frames:v "$n" \
+  -c:v libx264 -preset slow -crf 17 -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
+  -c:a aac -b:a 224k -metadata title="EtherCAT: one message, one line" -movflags +faststart "$out"

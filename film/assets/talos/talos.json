@@ -1,0 +1,1695 @@
+[
+ {
+  "name": "base_link",
+  "parent": null,
+  "pos": [
+   0.0,
+   0.0,
+   1.1
+  ],
+  "quat": null,
+  "axis": null,
+  "range": null,
+  "parts": [
+   {
+    "mesh": "torso_base_link.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "torso_1_link",
+  "parent": "base_link",
+  "pos": [
+   0.0,
+   0.0,
+   0.0722
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -1.25664,
+   1.25664
+  ],
+  "parts": [
+   {
+    "mesh": "torso_torso_1.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "torso_2_link",
+  "parent": "torso_1_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -0.226893,
+   0.733038
+  ],
+  "parts": [
+   {
+    "mesh": "torso_torso_2.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "head_1_link",
+  "parent": "torso_2_link",
+  "pos": [
+   0.0,
+   0.0,
+   0.316
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -0.20944,
+   0.785398
+  ],
+  "parts": [
+   {
+    "mesh": "head_head_1.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "head_2_link",
+  "parent": "head_1_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -1.309,
+   1.309
+  ],
+  "parts": [
+   {
+    "mesh": "head_head_2_default.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   },
+   {
+    "mesh": "head_orbbec.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0.0621,
+     0.0375,
+     0.1832
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_left_1_link",
+  "parent": "torso_2_link",
+  "pos": [
+   0.0,
+   0.1575,
+   0.232
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -1.5708,
+   0.785398
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_1.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_left_2_link",
+  "parent": "arm_left_1_link",
+  "pos": [
+   0.00493,
+   0.1365,
+   0.04673
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.00872665,
+   2.87107
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_2.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_left_3_link",
+  "parent": "arm_left_2_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -2.42601,
+   2.42601
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_3.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_left_4_link",
+  "parent": "arm_left_3_link",
+  "pos": [
+   0.02,
+   0.0,
+   -0.2782
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -2.23402,
+   -0.00349066
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_4.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_left_5_link",
+  "parent": "arm_left_4_link",
+  "pos": [
+   -0.02,
+   0.0,
+   -0.2643
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -2.51327,
+   2.51327
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_5.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "arm_left_6_link",
+  "parent": "arm_left_5_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -1.37008,
+   1.37008
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_6.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "arm_left_7_link",
+  "parent": "arm_left_6_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -0.680678,
+   0.680678
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_7.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   },
+   {
+    "mesh": "gripper_base_link.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0.0,
+     0.0,
+     -0.092475
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "gripper_left_motor_double_link",
+  "parent": "arm_left_7_link",
+  "pos": [
+   0.0,
+   0.02025,
+   -0.122475
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -0.959931,
+   0.0
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_gripper_motor_double.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_left_inner_double_link",
+  "parent": "arm_left_7_link",
+  "pos": [
+   0.0,
+   0.00525,
+   -0.148455
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -1.0472,
+   0.0
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_inner_double.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_left_fingertip_1_link",
+  "parent": "gripper_left_inner_double_link",
+  "pos": [
+   0.032,
+   0.04589,
+   -0.06553
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_fingertip.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "gripper_left_fingertip_2_link",
+  "parent": "gripper_left_inner_double_link",
+  "pos": [
+   -0.032,
+   0.04589,
+   -0.06553
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_fingertip.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "gripper_left_motor_single_link",
+  "parent": "arm_left_7_link",
+  "pos": [
+   0.0,
+   -0.02025,
+   -0.122475
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_gripper_motor_single.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_left_inner_single_link",
+  "parent": "arm_left_7_link",
+  "pos": [
+   0.0,
+   -0.00525,
+   -0.148455
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_inner_single.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_left_fingertip_3_link",
+  "parent": "gripper_left_inner_single_link",
+  "pos": [
+   0.0,
+   -0.04589,
+   -0.06553
+  ],
+  "quat": [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_fingertip.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_right_1_link",
+  "parent": "torso_2_link",
+  "pos": [
+   0.0,
+   -0.1575,
+   0.232
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -0.785398,
+   1.5708
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_1.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_right_2_link",
+  "parent": "arm_right_1_link",
+  "pos": [
+   0.00493,
+   -0.1365,
+   0.04673
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -2.87107,
+   -0.00872665
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_2.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_right_3_link",
+  "parent": "arm_right_2_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -2.42601,
+   2.42601
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_3.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_right_4_link",
+  "parent": "arm_right_3_link",
+  "pos": [
+   0.02,
+   0.0,
+   -0.2782
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -2.23402,
+   -0.00349066
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_4.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "arm_right_5_link",
+  "parent": "arm_right_4_link",
+  "pos": [
+   -0.02,
+   0.0,
+   -0.2643
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -2.51327,
+   2.51327
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_5.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "arm_right_6_link",
+  "parent": "arm_right_5_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -1.37008,
+   1.37008
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_6.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "arm_right_7_link",
+  "parent": "arm_right_6_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -0.680678,
+   0.680678
+  ],
+  "parts": [
+   {
+    "mesh": "arm_arm_7.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   },
+   {
+    "mesh": "gripper_base_link.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0.0,
+     0.0,
+     -0.092475
+    ],
+    "quat": [
+     0.0,
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "gripper_right_motor_double_link",
+  "parent": "arm_right_7_link",
+  "pos": [
+   0.0,
+   -0.02025,
+   -0.122475
+  ],
+  "quat": [
+   0.0,
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -0.959931,
+   0.0
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_gripper_motor_double.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_right_inner_double_link",
+  "parent": "arm_right_7_link",
+  "pos": [
+   0.0,
+   -0.00525,
+   -0.148455
+  ],
+  "quat": [
+   0.0,
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -1.0472,
+   0.0
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_inner_double.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_right_fingertip_1_link",
+  "parent": "gripper_right_inner_double_link",
+  "pos": [
+   0.032,
+   0.04589,
+   -0.06553
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_fingertip.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "gripper_right_fingertip_2_link",
+  "parent": "gripper_right_inner_double_link",
+  "pos": [
+   -0.032,
+   0.04589,
+   -0.06553
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_fingertip.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "gripper_right_motor_single_link",
+  "parent": "arm_right_7_link",
+  "pos": [
+   0.0,
+   0.02025,
+   -0.122475
+  ],
+  "quat": [
+   0.0,
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_gripper_motor_single.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_right_inner_single_link",
+  "parent": "arm_right_7_link",
+  "pos": [
+   0.0,
+   0.00525,
+   -0.148455
+  ],
+  "quat": [
+   0.0,
+   0.0,
+   0.0,
+   -1.0
+  ],
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_inner_single.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "orange"
+   }
+  ]
+ },
+ {
+  "name": "gripper_right_fingertip_3_link",
+  "parent": "gripper_right_inner_single_link",
+  "pos": [
+   0.0,
+   -0.04589,
+   -0.06553
+  ],
+  "quat": [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   1.0472
+  ],
+  "parts": [
+   {
+    "mesh": "gripper_fingertip.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_left_1_link",
+  "parent": "base_link",
+  "pos": [
+   -0.02,
+   0.085,
+   -0.27105
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -0.349066,
+   1.5708
+  ],
+  "parts": [
+   {
+    "mesh": "v2_hip_z_lo_res.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_left_2_link",
+  "parent": "leg_left_1_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -0.5236,
+   0.5236
+  ],
+  "parts": [
+   {
+    "mesh": "v2_hip_x_lo_res.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_left_3_link",
+  "parent": "leg_left_2_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -2.095,
+   0.7
+  ],
+  "parts": [
+   {
+    "mesh": "v2_hip_y_lo_res.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_left_4_link",
+  "parent": "leg_left_3_link",
+  "pos": [
+   0.0,
+   0.0,
+   -0.38
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   2.618
+  ],
+  "parts": [
+   {
+    "mesh": "v2_knee_lo_res.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_left_5_link",
+  "parent": "leg_left_4_link",
+  "pos": [
+   0.0,
+   0.0,
+   -0.325
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -1.27,
+   0.68
+  ],
+  "parts": [
+   {
+    "mesh": "v2_ankle_Y_lo_res.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "leg_left_6_link",
+  "parent": "leg_left_5_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -0.5236,
+   0.5236
+  ],
+  "parts": [
+   {
+    "mesh": "v2_ankle_X_lo_res.stl",
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "leg_right_1_link",
+  "parent": "base_link",
+  "pos": [
+   -0.02,
+   -0.085,
+   -0.27105
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "range": [
+   -1.5708,
+   0.349066
+  ],
+  "parts": [
+   {
+    "mesh": "v2_hip_z_lo_res.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_right_2_link",
+  "parent": "leg_right_1_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -0.5236,
+   0.5236
+  ],
+  "parts": [
+   {
+    "mesh": "v2_hip_x_lo_res.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_right_3_link",
+  "parent": "leg_right_2_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -2.095,
+   0.7
+  ],
+  "parts": [
+   {
+    "mesh": "v2_hip_y_lo_res.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_right_4_link",
+  "parent": "leg_right_3_link",
+  "pos": [
+   0.0,
+   0.0,
+   -0.38
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   0.0,
+   2.618
+  ],
+  "parts": [
+   {
+    "mesh": "v2_knee_lo_res.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "black"
+   }
+  ]
+ },
+ {
+  "name": "leg_right_5_link",
+  "parent": "leg_right_4_link",
+  "pos": [
+   0.0,
+   0.0,
+   -0.325
+  ],
+  "quat": null,
+  "axis": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "range": [
+   -1.27,
+   0.68
+  ],
+  "parts": [
+   {
+    "mesh": "v2_ankle_Y_lo_res.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ },
+ {
+  "name": "leg_right_6_link",
+  "parent": "leg_right_5_link",
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "quat": null,
+  "axis": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "range": [
+   -0.5236,
+   0.5236
+  ],
+  "parts": [
+   {
+    "mesh": "v2_ankle_X_lo_res.stl",
+    "scale": [
+     1.0,
+     -1.0,
+     1.0
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "quat": null,
+    "finish": "white"
+   }
+  ]
+ }
+]

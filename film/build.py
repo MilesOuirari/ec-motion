@@ -12,11 +12,13 @@ import math, os, random, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.modules.setdefault("build", sys.modules[__name__])
 import bpy
 from mathutils import Vector
 import timeline as TL
 from kit import *
-from humanoid import Humanoid
+import look
+from look import Light, GOLDEN, DUSK
 
 FPS = TL.FPS
 B = Bake()
@@ -27,71 +29,66 @@ random.seed(2003)
 def setup():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
-    s.render.engine = "CYCLES"
-    c = s.cycles
-    c.device, c.samples, c.use_adaptive_sampling, c.use_denoising = "CPU", 4, False, False
-    c.max_bounces = c.diffuse_bounces = c.glossy_bounces = c.transmission_bounces = 0
-    c.use_light_tree = False
-    c.pixel_filter_type, c.filter_width = "BLACKMAN_HARRIS", 1.6
-    s.render.use_persistent_data = True
-    s.render.resolution_x, s.render.resolution_y, s.render.fps = 1920, 1080, FPS
-    s.frame_start, s.frame_end = 1, TL.FRAMES
-    s.view_settings.view_transform = "Standard"
-    s.render.image_settings.file_format = "PNG"
-    s.render.image_settings.compression = 15
-    w = bpy.data.worlds.new("World")
-    s.world = w
-    w.cycles.sampling_method = "NONE"
-    if not any(n.type == "BACKGROUND" for n in w.node_tree.nodes):
-        b, o = w.node_tree.nodes.new("ShaderNodeBackground"), w.node_tree.nodes.new("ShaderNodeOutputWorld")
-        w.node_tree.links.new(b.outputs[0], o.inputs[0])
+    _, sun = look.world(s)
+    look.renderer(s)
+    look.bloom(s)
+    s.render.fps, s.frame_start, s.frame_end = FPS, 1, TL.FRAMES
     cam = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
     cam.rotation_mode = "QUATERNION"
-    cam.data.clip_end = 2000
+    cam.data.clip_end = 3000
+    cam.data.dof.use_dof = True
     s.collection.objects.link(cam)
     s.camera = cam
     load_fonts(semi=os.path.join(HERE, "fonts/BarlowCondensed-SemiBold.ttf"),
                med=os.path.join(HERE, "fonts/BarlowCondensed-Medium.ttf"))
-    return s, cam
+    return s, cam, sun
 
 
-DAY_FAR = srgb("#BCC7C1")
-DAY_SHADE = srgb("#A6B2AC")
-NIGHT_FLOOR = srgb("#142422")
-NIGHT_SHADE = srgb("#0A1413")
+DAY_FLOOR = srgb("#B9B6AE")
+DUSK_FLOOR = srgb("#4A5652")
 
 
-class Look:
-    pass
-
-
-def looks():
-    L = Look()
-    L.day = paint("enamel.day", (0.40, 0.49, 0.50), (1.14, 1.11, 1.04))
-    L.pins = paint("enamel.pins", (0.40, 0.49, 0.50), (1.14, 1.11, 1.04), ao=0.30, ao_h=2.5, spec=0.18)
-    L.night = paint("enamel.night", (0.13, 0.19, 0.22), (0.86, 0.98, 0.96), spec=0.4, rim=(0.05, 0.12, 0.11), ao=0.6)
-    L.day_shadow, L.night_shadow = flat("shadow.day", DAY_SHADE), flat("shadow.night", NIGHT_SHADE)
-    return L
-
-
-def day_stage(L, name, k, seg, mat=None, centre=(0, 0), r=(45, 170)):
+def _stage(L, name, k, seg, light, centre, r, col, dusk, **floor):
     o = (0, k * 1000, 0)
-    fl = floor_mat("floor." + name, GREY, DAY_FAR, *r, centre=(centre[0], o[1] + centre[1]))
-    return Stage(name, o, [TL.frames(s) for s in seg], mat or L.day, L.day_shadow, fl)
+    return Stage(name, o, [TL.frames(s) for s in seg], L, light,
+                 look.floor("floor." + name, col, *r, (centre[0], o[1] + centre[1]), **floor), dusk)
 
 
-def night_stage(L, name, k, seg, centre=(0, 0), r=(14, 60)):
-    o = (0, k * 1000, 0)
-    fl = floor_mat("floor." + name, NIGHT_FLOOR, NIGHT, *r, centre=(centre[0], o[1] + centre[1]))
-    return Stage(name, o, [TL.frames(s) for s in seg], L.night, L.night_shadow, fl)
+def day_stage(L, name, k, seg, mat=None, centre=(0, 0), r=(45, 170), light=GOLDEN, **floor):
+    return _stage(L, name, k, seg, light, centre, r, DAY_FLOOR, False, **floor)
 
 
-def cam(ex, ey, ez, tx, ty, tz, lens=50):
-    return Vector((ex, ey, ez)), Vector((tx, ty, tz)), lens
+def night_stage(L, name, k, seg, centre=(0, 0), r=(14, 60), light=DUSK, **floor):
+    return _stage(L, name, k, seg, light, centre, r, DUSK_FLOOR, True, **floor)
+
+
+def cam(ex, ey, ez, tx, ty, tz, lens=50, blur=1.0):
+    """Eye, target (also the focus), lens in mm, and depth-of-field amount."""
+    return Vector((ex, ey, ez)), Vector((tx, ty, tz)), lens, blur
 
 
 def cam_mix(a, b, k):
-    return a[0].lerp(b[0], k), a[1].lerp(b[1], k), lerp(a[2], b[2], k)
+    return a[0].lerp(b[0], k), a[1].lerp(b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)
+
+
+def bump(t, a, b, c, d):
+    return ease(t, a, b) * (1 - ease(t, c, d))
+
+
+def through(points):
+    """Smooth, never-reversing curve through (t, value) points."""
+    T_, V_ = zip(*points)
+    m = [(b - a) / (d - c) for a, b, c, d in zip(V_, V_[1:], T_, T_[1:])]
+    k = [m[0]] + [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(m, m[1:])] + [m[-1]]
+
+    def f(t):
+        t = clamp(t, T_[0], T_[-1])
+        i = max(0, min(len(m) - 1, sum(t >= x for x in T_) - 1))
+        w = T_[i + 1] - T_[i]
+        u = (t - T_[i]) / w
+        return ((1 + 2 * u) * (1 - u) ** 2 * V_[i] + u * (1 - u) ** 2 * w * k[i]
+                + u * u * (3 - 2 * u) * V_[i + 1] + u * u * (u - 1) * w * k[i + 1])
+    return f
 
 
 def grow(ob, k, f, axis=2, base=(1, 1, 1)):
@@ -111,7 +108,7 @@ WORD = {
 
 
 def set_field(L):
-    st = day_stage(L, "field", 0, ["field", "outro"], mat=L.pins)
+    st = day_stage(L, "field", 0, ["field", "outro"])
     NX, NY = 40, 25  # exactly a thousand
     pin = box("pin", 0.93, 0.93, 3.0, 0.055)
     pin.transform(Matrix.Translation((0, 0, -3.0)))  # origin on the top face
@@ -126,7 +123,7 @@ def set_field(L):
             ob = st.put(pin, (i - 19.5, j - 12, 1.2), tone, shadow=False)
             pins.append((ob, i, j, tone, random.uniform(0.35, 0.95), random.random() * 6.283, (i, j) in letters))
     bed = box("bed", 41.2, 26.2, 0.5, 0.12)
-    st.put(bed, (0, 0, 0), DEEP, mat=L.day)
+    st.put(bed, (0, 0, 0), DEEP)
     block = box("block", 40, 25, 1.3)
     bpy.context.view_layer.update()
     b = st.put(block, (0, 0, 0), DEEP)
@@ -147,7 +144,7 @@ def set_field(L):
             B.key(ob, "location", (ob.location.x, ob.location.y, z), f)
             B.key(ob, "color", (*mix(tone, RED, glow), 1 - 0.55 * glow), f)
         k = ease(t, -1.5, 5.6)
-        return cam_mix(cam(-9, -15, 8.5, -3, -1.5, 0.6, 46), cam(-3, -33, 23, 0, -1.0, 0, 46), k)
+        return cam_mix(cam(-9, -15, 8.5, -3, -1.5, 0.6, 46), cam(-3, -34, 19, 0, -1.0, 0, 44), k)
 
     def ending(t, f):
         for ob, i, j, tone, w, ph, on in pins:
@@ -229,7 +226,7 @@ def set_polling(L):
             B.key(lm, "color", (*c, 1 - on), f)
         B.key(tick, "scale", (max(0.02, (t - t0) * 2.02), 1, 1), f)
         k = ease(t, 0.2, 9.2)
-        return cam_mix(cam(-2.6, -18.0, 9.6, -2.6, -1.0, 1.0, 50), cam(5.4, -31.5, 16.6, 5.4, -0.6, 1.0, 45), k)
+        return cam_mix(cam(-5.6, -17.5, 5.2, -2.4, -0.8, 1.35, 50), cam(7.4, -31.0, 13.2, 5.4, -0.9, 1.1, 46), k)
 
     return st, {"polling": pose}
 
@@ -402,7 +399,7 @@ def set_history(L):
 
     def stop(x, w):  # frame a section starting at x, w wide
         d = w * 1.42
-        return cam(x + w * 0.5, -d * 0.93, d * 0.47, x + w * 0.5, 1.0, 1.7, 48)
+        return cam(x + w * 0.5, -d * 0.93, d * 0.33, x + w * 0.5, 1.0, 1.9, 48)
 
     A, C, D, E = stop(X["1989"], 17.5), stop(X["2003"], 18.6), stop(X["33"], 14.0), stop(X["2007"], 19.8)
     lead = stop(-15, 17.5)
@@ -415,7 +412,7 @@ def set_history(L):
         for nxt, a, b in ((A, -0.3, 2.7), (C, 6.9, 9.1), (D, 13.75, 15.4), (E, 17.2, 18.7)):
             c = cam_mix(c, nxt, ease(t, a, b))
         drift = 0.03 * t
-        c = (c[0] + Vector((drift, 0, 0)), c[1] + Vector((drift, 0, 0)), c[2])
+        c = (c[0] + Vector((drift, 0, 0)), c[1] + Vector((drift, 0, 0)), c[2], c[3])
         x = -16 + 5.05 * (t + 0.5)
         for i, k in enumerate(cars):
             B.key(k, "location", (x - 1.5 * i, 0, CAR_Z), f)
@@ -506,13 +503,13 @@ def set_clocks(L):
         for i, h in enumerate(hops):
             at = 2.4 + 4.9 * (X[i + 1] - P / 2 + EDGE) / (2 * EDGE)
             k = out(t, at, at + 0.3) * (1 - ease(t, 12.3, 12.7))
-            B.key(h, "color", (*mix(NIGHT_FLOOR, YELLOW, k), 0), f)
+            B.key(h, "color", (*mix(DUSK_FLOOR, YELLOW, k), 0), f)
             grow(h, k, f, "all", (1, FLOOR_STRETCH, 1))
         k = ease(t, 5.0, 5.6) * (1 - ease(t, 12.3, 12.7))
-        B.key(note, "color", (*mix(NIGHT_FLOOR, srgb("#9DB5AB"), k), 0), f)
+        B.key(note, "color", (*mix(DUSK_FLOOR, srgb("#9DB5AB"), k), 0), f)
         grow(note, 1 if k > 0.002 else 0, f, "all", (1, FLOOR_STRETCH, 1))
         k = ease(t, 13.7, 14.3)
-        B.key(big, "color", (*mix(NIGHT_FLOOR, STEEL, k), 0), f)
+        B.key(big, "color", (*mix(DUSK_FLOOR, STEEL, k), 0), f)
         grow(big, 1 if k > 0.002 else 0, f, "all", (1, FLOOR_STRETCH, 1))
         a = cam(-9.6, -11.5, 5.2, -9.6, 0, 1.2, 46)
         b = cam(0, -29.0, 12.8, 0, -0.9, 0.5, 38)
@@ -723,346 +720,50 @@ def set_robots(L):
             B.key(m, "location", ((-24 + 11 * (t + 2) + 26 * i) % 52 - 26, 1.9, 0), f)
         grow(num, spring(t, 3.75, 0.7), f, 1, (1, FLOOR_STRETCH, 1))
         grow(sub, spring(t, 4.5, 0.7), f, 1, (1, FLOOR_STRETCH, 1))
-        return cam_mix(cam(-7.5, -15.5, 5.8, -3.4, 0, 2.0, 44), cam(0, -29.0, 13.5, 0, -2.3, 0.9, 44), ease(t, 0.8, 4.6))
+        return cam_mix(cam(-10.5, -13.5, 3.2, -3.4, 0, 2.2, 44), cam(3.0, -30.0, 9.4, 0, -2.0, 1.5, 44), ease(t, 0.8, 4.6))
 
     return st, {"robots": pose}
 
 
-# ------------------------------------- 9: one body, one line (three segments)
-def bump(t, a, b, c, d):
-    return ease(t, a, b) * (1 - ease(t, c, d))
-
-
-def set_body(L):
-    st = night_stage(L, "body", 8, ["body", "balance", "late"], r=(16, 70))
-    soft = srgb("#9DB5AB")
-    tip = st.put(None, (-0.90, 0, 0))  # the edge it will topple over
-    h = Humanoid(st, B, (0.90, 0, 0), skin=NIGHT_BODY, dark=srgb("#16241F"), steel=srgb("#A9BBB3"), wire=srgb("#24382F"), parent=tip)
-    old = Humanoid(st, B, (0, 0, 0), ghost=srgb("#B98A12"))
-
-    # one joint, taken apart
-    J = st.put(None, (5.9, 0, 3.6))
-    ax = Matrix.Rotation(math.pi / 2, 4, "Y")
-
-    def turned(me):
-        me.transform(ax)
-        return me
-
-    motor = st.put(None, (0, 0, 0), parent=J)
-    st.put(turned(cyl("j.motor", 1.0, 1.5, 0.08, base=False)), (0, 0, 0), srgb("#A9BBB3"), parent=motor)
-    st.put(turned(cyl("j.coil", 1.03, 0.5, 0.03, base=False)), (0, 0, 0), RED, parent=motor)
-    st.put(turned(cyl("j.shaft", 0.2, 2.3, 0.03, base=False)), (0, 0, 0), STEEL, parent=motor)
-    sensor = st.put(None, (0, 0, 0), parent=J)
-    st.put(turned(cyl("j.disc", 0.92, 0.12, 0.02, base=False)), (0, 0, 0), YELLOW, parent=sensor)
-    tick = box("j.tick", 0.16, 0.06, 0.2, 0.0, base=False)
-    for i in range(24):
-        a = i * math.pi / 12
-        st.put(tick, (0, 0.72 * math.sin(a), 0.72 * math.cos(a)), INK, 0.0, (-a, 0, 0), parent=sensor, shadow=False)
-    board = st.put(None, (0, 0, 0), parent=J)
-    st.put(turned(cyl("j.board", 0.92, 0.12, 0.02, base=False)), (0, 0, 0), srgb("#3E8A5C"), parent=board)
-    chip = box("j.chip", 0.16, 0.42, 0.42, 0.02, base=False)
-    for y, z, c in ((-0.05, 0.1, INK), (-0.5, -0.35, INK), (0.42, -0.35, RED), (-0.5, 0.45, STEEL)):
-        st.put(chip, (0.1, y, z), c, scale=1.0 if y == -0.05 else 0.6, parent=board, shadow=False)
-        st.put(chip, (-0.1, y, z), c, scale=1.0 if y == -0.05 else 0.6, parent=board, shadow=False)
-    up = (math.pi / 2, 0, 0)
-    names = [(st.text(n, (5.9 + x, -0.6, 1.35), 0.72, STEEL, up, "CENTER"), at) for n, x, at in
-             (("MOTOR", -2.35, 8.8), ("SENSORS", 0.55, 9.6), ("COMPUTER", 3.1, 10.5))]
-
-    st_ = (1, FLOOR_STRETCH, 1)
-    signs = [(st.text(n, (x, y, 0.012), size, col, align="CENTER"), at, end) for n, x, y, size, col, at, end in (
-        ("30+ JOINTS", 0, -3.1, 1.5, STEEL, 3.2, 7.2), ("ONE LINE", 0, -3.1, 1.5, GLOW, 12.3, 18.4))]
-    s2 = st.text("1 000 times a second", (0, -3.3, 0.012), 1.35, YELLOW, align="CENTER")
-    s3 = st.text("one late reading", (0, -3.3, 0.012), 1.35, YELLOW, align="CENTER")
-
-    # where the weight is, and where it must stay
-    plumb = st.put(cyl("plumb", 0.045, 1, 0.0, v=12), (0, 0, 0), YELLOW, 0.0, shadow=False)
-    spot = st.put(cyl("spot", 0.2, 0.03, 0.0), (0, 0, 0), YELLOW, 0.0, shadow=False)
-    bar = box("edge", 1, 0.07, 0.02, 0.0, base=False)
-    edges = [st.put(bar, (x, y, 0.015), soft, 0.0, (0, 0, a), (l, 1, 1), shadow=False)
-             for x, y, l, a in ((0, -1.05, 2.3, 0), (0, 0.55, 2.3, 0), (-1.15, -0.25, 1.6, math.pi / 2), (1.15, -0.25, 1.6, math.pi / 2))]
-    everything = [plumb, spot] + edges
-
-    def stand(who, f, x, y, arm=0.0, dip=0.0):
-        """Feet planted, weight at (x, y): the upper body counters."""
-        who.pose(f, (x, y, 3.96 - 0.10 * x * x - dip), (0.10 * y, -0.16 * x, 0), (0, 0.10 * x, 0),
-                 {-1: (0.05 - 0.3 * y, 0.10 + max(0, arm) + 0.3 * abs(x), -0.35), 1: (0.05 - 0.3 * y, 0.10 + max(0, -arm) + 0.3 * abs(x), -0.35)})
-
-    def hidden(f, *obs):
-        for ob in obs:
-            B.key(ob, "scale", (1e-3,) * 3, f)
-
-    def body(t, f):
-        B.key(tip, "rotation_euler", (0, 0, 0), f)
-        rest = 1 - ease(t, 17.0, 18.8)  # come to rest: the next scene picks up from here
-        stand(h, f, 0.05 * rest * math.sin(0.9 * t), 0.04 * rest * math.sin(1.3 * t))
-        hidden(f, old.root, s2, s3, *everything)
-        # roll-call, then the line itself
-        order = list(h.joints)
-
-        def joints(key):
-            i = order.index(key)
-            call = bump(t, 6.3 + 0.10 * i, 6.45 + 0.10 * i, 8.0 + 0.05 * i, 8.5 + 0.05 * i)
-            limb, s = h.reach(key)
-            return max(call, ease(t, lit(limb, s), lit(limb, s) + 0.2))
-
-        def lit(limb, s):
-            if limb == "arm":
-                return lerp(12.4, 14.6, s / 1.25) if s < 1.25 else lerp(14.6, 17.3, (s - 1.25) / 2.45)
-            return lerp(13.2, 16.9, s / 1.9) if s < 1.9 else lerp(16.9, 18.9, (s - 1.9) / 3.4)
-
-        h.light(f, lambda limb, s: ease(t, lit(limb, s) - 0.05, lit(limb, s) + 0.12), joints)
-        k = spring(t, 7.9, 0.7) * (1 - ease(t, 11.75, 12.3))
-        grow(J, k, f, "all")
-        B.key(J, "rotation_euler", (0, 0, 0.35), f)
-        apart = out(t, 8.5, 9.6)
-        B.key(motor, "location", (-2.35 * apart, 0, 0), f)
-        B.key(motor, "rotation_euler", (2.6 * t, 0, 0), f)
-        B.key(sensor, "location", (0.55 * apart, 0, 0), f)
-        B.key(sensor, "rotation_euler", (2.6 * t, 0, 0), f)
-        B.key(board, "location", (3.1 * apart, 0, 0), f)
-        for ob, at in names:
-            grow(ob, out(t, at, at + 0.3) * (1 - ease(t, 11.7, 12.0)), f, 1)
-        for ob, at, end in signs:
-            grow(ob, out(t, at, at + 0.4) * (1 - ease(t, end, end + 0.4)), f, 1, st_)
-        c = cam(-2.6, -8.6, 5.0, 0.0, 0, 5.5, 45)
-        for nxt, a, b in ((cam(0, -23.5, 7.6, 0, 0, 3.0, 45), 1.2, 4.2), (cam(3.5, -21.0, 6.4, 3.5, 0, 3.3, 45), 7.4, 9.0),
-                          (cam(0, -22.5, 7.4, 0, 0, 3.0, 45), 11.7, 13.6)):
-            c = cam_mix(c, nxt, ease(t, a, b))
-        return c
-
-    def beat(seg, t, period=0.62):
-        """A message going out along the line, over and over."""
-        q = ((t + TL.START[seg]) % period) / period * 7.5 - 0.6
-        return lambda limb, s: 0.25 + clamp(1 - abs(s - q) / 0.55)
-
-    def extras(f, x, y, danger, show_):
-        B.key(plumb, "location", (x, y - 0.5, 0), f)
-        B.key(plumb, "scale", (1, 1, 3.5) if show_ > 0.5 else (1e-3,) * 3, f)
-        B.key(spot, "location", (x, y - 0.5, 0.02), f)
-        B.key(spot, "scale", (max(show_, 1e-3),) * 3, f)
-        col = mix(YELLOW, RED, danger)
-        for ob in (plumb, spot):
-            B.key(ob, "color", (*col, 0), f)
-        for e, l in zip(edges, (2.3, 2.3, 1.6, 1.6)):
-            B.key(e, "scale", (l * show_, 1, 1) if show_ > 0.01 else (1e-3,) * 3, f)
-
-    def quiet(f):
-        hidden(f, J, *[o for o, _ in names], *[o for o, _, _ in signs])
-
-    def sway(t):
-        k = ease(t, -0.4, 1.2)
-        return k * (0.16 * math.sin(2.1 * t) + 0.07 * math.sin(4.7 * t + 1)), k * 0.10 * math.sin(1.7 * t + 0.6)
-
-    def balance(t, f):
-        quiet(f), hidden(f, old.root, s3)
-        B.key(tip, "rotation_euler", (0, 0, 0), f)
-        calm, y = sway(t)
-        fresh = 1 - ease(t, -0.4, 0.8)
-        tilt = 0.98 * bump(t, 3.1, 5.3, 5.45, 6.5) - 0.34 * bump(t, 5.9, 6.7, 6.9, 7.9)
-        x = calm * (1 - bump(t, 3.0, 3.6, 6.8, 7.8)) + tilt
-        stand(h, f, x, y, arm=1.3 * tilt, dip=0.12 * bump(t, 5.4, 5.9, 6.3, 7.2))
-        extras(f, x, y, clamp((abs(x) - 0.55) / 0.4), ease(t, 1.8, 2.4))
-        out_ = beat("balance", t)
-        read = bump(t, 9.3, 9.7, 10.9, 11.3)
-        send = bump(t, 12.8, 13.1, 99, 100)
-        h.light(f, lambda limb, s: max(out_(limb, s), fresh),
-                lambda key: (YELLOW, read) if read > send else (RED, max(send, fresh, 0.9 * bump(t, 5.4, 5.6, 6.2, 6.8))))
-        grow(s2, out(t, 7.35, 7.8) * (1 - ease(t, 14.5, 14.95)), f, 1, st_)
-        a, b = cam(0, -22.5, 7.4, 0, 0, 3.0, 45), cam(4.6, -21.5, 9.6, 0, -0.2, 2.75, 45)
-        return cam_mix(a, b, ease(t, -0.5, 14.5))
-
-    def wobble(t):
-        """Correcting an old pose: every swing is larger than the last."""
-        a = 0.10 + 0.13 * max(0, t - 4.0) ** 1.12
-        return -a * math.sin(3.1 * (t - 4.0)) if t > 4.0 else 0.10 * math.sin(3.1 * (t - 4.0)) * -1
-
-    FALL = 10.25
-
-    def late(t, f):
-        quiet(f), hidden(f, s2)
-        join = ease(t, -0.4, 1.4)
-        x0, y0 = sway(t + TL.START["late"] - TL.START["balance"])
-        x = lerp(x0, clamp(wobble(min(t, FALL)), -0.95, 0.95), join)
-        y = lerp(y0, 0.08 * math.sin(1.7 * t), join)
-        u = max(0, t - FALL)
-        drop = 1 - math.cos(min(u / 1.35, 1) ** 1.7 * math.pi / 2)
-        back = 0.045 * math.sin(clamp((u - 1.35) / 0.42) * math.pi)
-        B.key(tip, "rotation_euler", (0, -math.radians(83.5) * (drop - back), 0), f)
-        fling = ease(t, FALL - 0.2, FALL + 0.9)
-        h.pose(f, (x * (1 - fling), y, 3.96 - 0.1 * x * x), (0, -0.16 * x + 0.12 * fling, 0), (0, 0.25 * fling, 0),
-               {-1: (-1.45 * fling, 0.08 + 0.25 * abs(x) * (1 - fling), -0.35), 1: (0.05, 0.10 + 0.4 * abs(x) + 1.3 * fling, -0.35)},
-               {-1: (-0.56, 0, 0, 0), 1: (0.56 + 0.35 * fling, 0, 0.45 * fling, 0)})
-        g = bump(t, 3.5, 4.0, FALL - 0.1, FALL + 0.3)
-        xo = clamp(wobble(min(t, FALL) - 0.42), -0.95, 0.95) - 0.42 * bump(t, 3.5, 4.3, 5.0, 6.5)
-        stand(old, f, xo, 0.25)
-        B.key(old.root, "scale", (1, 1, 1) if g > 0.02 else (1e-3,) * 3, f)
-        B.key(old.root, "location", (0, 0.35 * g, 0), f)
-        extras(f, x, y, clamp((abs(x) - 0.45) / 0.35), 1 - ease(t, FALL - 0.1, FALL + 0.3))
-        flick = 0.5 + 0.5 * math.sin(16 * t)
-        dead = ease(t, FALL + 1.2, FALL + 1.6)
-        msg = beat("late", t)
-        same = 1 - ease(t, 2.5, 3.1)
-
-        def joints(key):
-            if key == "knee1" and t > 3.3:
-                return YELLOW, (0.55 + 0.45 * flick) * (1 - dead)
-            return RED, same
-
-        h.light(f, lambda limb, s: msg(limb, s) * (1 - dead), joints)
-        grow(s3, out(t, 3.4, 3.9), f, 1, st_)
-        a = cam(4.6, -21.5, 9.6, 0, -0.2, 2.75, 45)
-        for nxt, p, q in ((cam(1.4, -20.5, 7.8, 0.1, 0, 2.95, 45), 2.6, 5.0), (cam(-2.6, -22.5, 8.4, -2.6, 0, 2.5, 45), 8.8, 11.2)):
-            a = cam_mix(a, nxt, ease(t, p, q))
-        shake = 0.10 * math.exp(-6 * max(0, u - 1.35)) * math.sin(55 * u) if u > 1.35 else 0
-        return a[0] + Vector((0, 0, shake)), a[1] + Vector((0, 0, shake)), a[2]
-
-    return st, {"body": body, "balance": balance, "late": late}
-
-
-# ------------------------------------------------------------ 10: one good step
-def through(points):
-    """Smooth, never-reversing curve through (t, value) points."""
-    T_, V_ = zip(*points)
-    m = [(b - a) / (d - c) for a, b, c, d in zip(V_, V_[1:], T_, T_[1:])]
-    k = [m[0]] + [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(m, m[1:])] + [m[-1]]
-
-    def f(t):
-        t = clamp(t, T_[0], T_[-1])
-        i = max(0, min(len(m) - 1, sum(t >= x for x in T_) - 1))
-        w = T_[i + 1] - T_[i]
-        u = (t - T_[i]) / w
-        return ((1 + 2 * u) * (1 - u) ** 2 * V_[i] + u * (1 - u) ** 2 * w * k[i]
-                + u * u * (3 - 2 * u) * V_[i + 1] + u * u * (u - 1) * w * k[i + 1])
-    return f
-
-
-def set_step(L):
-    st = day_stage(L, "step", 9, ["step"], centre=(3, 0), r=(60, 200))
-    STRIDE, NEAR = 1.95, -1
-    h = Humanoid(st, B, yaw=math.pi / 2, side=True)
-    ring = st.put(torus("shock", 1.0, 0.045), (STRIDE, -0.52, 0.02), RED, 0.0, shadow=False)
-    note = st.text("1 ms later", (STRIDE + 1.9, -2.0, 0.012), 0.95, RED, align="CENTER")
-    phase = through([(-0.6, 0.30), (0.8, 0.66), (2.25, 1.0), (4.8, 1.05), (8.5, 1.30), (11.25, 2.0), (12.6, 2.48), (14.2, 3.0)])
-
-    def pose(t, f):
-        p = phase(t)
-        n = int(p)
-        u = p - n
-        feet, xs = {}, {}
-        for q in (-1, 1):
-            odd = q == NEAR
-            if (n % 2 == 1) == odd:  # standing foot
-                x, z, pitch = n * STRIDE, 0.0, 0.0
-                if u > 0.75:
-                    pitch, z = 0.45 * ease(u, 0.75, 1.0), 0.14 * ease(u, 0.75, 1.0)
-            else:
-                e = ease(u, 0.0, 1.0)
-                x = (n - 1 + 2 * lerp(u, e, 0.75)) * STRIDE
-                z = 0.62 * math.sin(math.pi * clamp(u)) ** 1.2 + 0.14 * (1 - ease(u, 0, 0.3))
-                pitch = 0.45 * (1 - ease(u, 0.0, 0.45)) - 0.26 * bump(u, 0.5, 0.8, 0.93, 1.0)
-            feet[q] = (q * 0.52, -x, z, pitch)
-            xs[q] = x
-        px = (p - 0.5) * STRIDE
-        soft = 0.26 * bump(t, 6.2, 7.2, 8.4, 10.6)
-        pz = 3.84 + 0.17 * math.sin(math.pi * u) - soft
-        side = 0.12 * math.sin(math.pi * (p - 0.5))
-        swing = {q: (0.42 * (xs[q] - px) / STRIDE * 1.5, 0.12, -0.55) for q in (-1, 1)}
-        h.pose(f, (side, -px, pz), (-0.07 - 0.10 * bump(t, 7.2, 8.2, 8.8, 10.5), 0, 0.10 * (xs[1] - xs[-1]) / STRIDE), (0.05, 0, 0), swing, feet)
-        cue = {"ankle-1": 3.3, "knee-1": 6.2, "hip-1": 7.35, "waist": 8.0, "shoulder-1": 8.8, "shoulder1": 8.9, "elbow-1": 9.2, "elbow1": 9.3}
-        whole = max(bump(t, 11.2, 11.4, 11.9, 12.2), bump(t, 12.35, 12.5, 99, 100))
-
-        def joints(key):
-            own = bump(t, cue[key], cue[key] + 0.25, 10.4, 11.0) if key in cue else 0
-            return (YELLOW if key == "ankle-1" and t < 4.9 else RED), max(own, whole)
-
-        # the news travels up the leg to the chest, and the answer comes back
-        rise, fall_ = 5.6 - 6.2 * (t - 4.2) / 0.75, 6.2 * (t - 5.15) / 0.9 - 0.4
-        run = (t % 0.62) / 0.62 * 7.5 - 0.6
-
-        def lamps(limb, s):
-            k = clamp(1 - abs(s - run) / 0.55) if t > 10.8 else 0
-            if limb == "leg" and 4.0 < t < 5.05:
-                k = clamp(1 - abs(s - rise) / 0.7)
-            if 5.1 < t < 6.3:
-                k = clamp(1 - abs(s - fall_) / 0.7)
-            return max(k, 0.25)
-
-        h.light(f, lamps, joints)
-        r = max(0, t - 2.25)
-        B.key(ring, "scale", ((0.3 + 2.4 * (1 - math.exp(-2.2 * r))) if 0 < r < 2.2 else 1e-3,) * 2 + (1,), f)
-        B.key(ring, "color", (*mix(RED, GREY, clamp(r / 1.6)), 0), f)
-        grow(note, out(t, 5.0, 5.4) * (1 - ease(t, 10.6, 11.0)), f, 1, (1, FLOOR_STRETCH, 1))
-        c = cam(px * 0.4 + 2.2, -9.6, 2.5, px * 0.4 + 1.6, 0, 1.45, 42)
-        for nxt, a, b in ((cam(px + 1.1, -14.5, 4.0, px + 0.7, 0, 2.1, 42), 3.9, 6.4), (cam(px + 0.6, -19.5, 5.4, px + 0.4, 0, 3.05, 42), 7.6, 10.4)):
-            c = cam_mix(c, nxt, ease(t, a, b))
-        return c
-
-    return st, {"step": pose}
-
-
-# ----------------------------------------------------- 11: who is built this way
-def set_who(L):
-    st = day_stage(L, "who", 10, ["who"], centre=(0, 0), r=(60, 200))
-    W = 6.0
-    crew = []
-    for i, (name, where, at) in enumerate((("TALOS", "PAL Robotics", 4.65), ("LOLA", "TU Munich", 6.35), ("AGIBOT", "several models", 7.75))):
-        x = (i - 1) * W
-        st.put(cyl("stand", 1.75, 0.22, 0.05), (x, -0.15, 0), DEEP)
-        crew.append((Humanoid(st, B, (x, 0, 0.22)), at, st.text(name, (x, -3.2, 0.012), 1.7, INK, align="CENTER"),
-                     st.text(where, (x, -4.75, 0.012), 1.1, DEEP, align="CENTER", font="med"), x))
-
-    def pose(t, f):
-        jog = bump(t, 10.7, 11.4, 99, 100)
-        w = 2 * math.pi * 1.35 * (t - 10.7)
-        for h, at, a, b, x in crew:
-            wave = bump(t, at, at + 0.45, at + 1.5, at + 2.0) * (1 - jog)
-            lift = {q: jog * max(0, math.sin(w) * q) for q in (-1, 1)}
-            feet = {q: (q * 0.52, -0.12 * lift[q], 0.95 * lift[q], 0.35 * lift[q]) for q in (-1, 1)}
-            arms = {q: (0.05 - 0.75 * jog * math.sin(w) * -q, 0.10, -0.35 - 1.0 * jog) for q in (-1, 1)}
-            arms[1] = (arms[1][0] * (1 - wave), lerp(0.10, 2.15, wave) + 0.16 * wave * math.sin(9 * t), lerp(arms[1][2], -0.25, wave))
-            h.pose(f, (0.10 * jog * -math.sin(w), 0, 3.96 - 0.10 * jog + 0.10 * jog * abs(math.sin(w))),
-                   (0, 0.03 * math.sin(1.1 * t + x), 0), (0, 0, 0.10 * math.sin(0.7 * t + x)), arms, feet)
-            on = ease(t, at, at + 0.35)
-            run = ((t - at) % 0.62) / 0.62 * 7.5 - 0.6
-            h.light(f, lambda limb, s: on * (0.35 + clamp(1 - abs(s - run) / 0.6)), lambda key: bump(t, at + 0.05, at + 0.3, at + 1.3, at + 1.9))
-            grow(a, spring(t, at, 0.5), f, 1, (1, FLOOR_STRETCH, 1))
-            grow(b, spring(t, at + 0.25, 0.5), f, 1, (1, FLOOR_STRETCH, 1))
-        return cam_mix(cam(-5.0, -19.0, 6.0, -3.0, 0, 3.4, 42), cam(0, -26.5, 9.2, 0, -0.6, 2.7, 42), ease(t, 1.0, 5.6))
-
-    return st, {"who": pose}
-
-
 # ------------------------------------------------------------------- build
+import robot  # noqa: E402  (its sets use the helpers above)
+
 SETS = {set_field: ("field", "outro"), set_polling: ("polling",), set_train: ("train",), set_history: ("history",),
         set_clocks: ("clocks",), set_ess: ("ess",), set_gmt: ("gmt",), set_robots: ("robots",),
-        set_body: ("body", "balance", "late"), set_step: ("step",), set_who: ("who",)}
+        **robot.SETS}
 
 
 def main(path, only=None):
     """only: build just the sets these segments need, for quick looks."""
-    s, camera = setup()
-    L = looks()
+    s, camera, sun = setup()
+    L = look.looks()
     segs = [i for i in TL.IDS if not only or i in only]
     sets = [fn(L) for fn, uses in SETS.items() if set(uses) & set(segs)]
     shots = {k: (st, fn) for st, fns in sets for k, fn in fns.items()}
-    bg = s.world.node_tree
-    bgnode = next(n for n in bg.nodes if n.type == "BACKGROUND")
-    bgpath = f'nodes["{bgnode.name}"].inputs[0].default_value'
+    sky = s.world.node_tree
     for seg in segs:
         st, fn = shots[seg]
         a, b = TL.frames(seg)
-        m = s.timeline_markers.new(seg, frame=a)
-        far = NIGHT if st.mat is L.night else DAY_FAR
+        s.timeline_markers.new(seg, frame=a)
         for f in range(a, b + 1):
             t = (f - 1) / FPS - TL.START[seg]
-            eye, tgt, lens = fn(t, f)
-            eye, tgt = eye + st.o, tgt + st.o
+            eye, tgt, lens, blur = fn(t, f)
             q = (tgt - eye).to_track_quat("-Z", "Y")
-            B.key(camera, "location", tuple(eye), f)
-            B.key(camera, "rotation_quaternion", tuple(q), f)
-            B.key(camera.data, "lens", lens, f)
-            if f in (a, b):
-                B.key(bg, bgpath, (*far, 1), f)
+            far = (tgt - eye).length
+            shot = ((camera, "location", tuple(eye + st.o)), (camera, "rotation_quaternion", tuple(q)), (camera.data, "lens", lens),
+                    (camera.data, "dof.focus_distance", far), (camera.data, "dof.aperture_fstop", lens * 1e-3 / (2 * 0.0035 * far * blur)))
+            # hold through the half frame either side of a cut, so motion blur never smears across it
+            for when in ([f - 0.49] if f == a else []) + [f] + ([f + 0.49] if f == b else []):
+                for ob, prop, v in shot:
+                    B.key(ob, prop, v, when)
+            if f in (a, b):  # time of day: one light, or a pair to move between
+                now = st.light.get(seg) if isinstance(st.light, dict) else st.light
+                now = now if isinstance(now, Light) else now[f == b]
+                for tree in (sky, st.floor.data.materials[0].node_tree):  # the haze on the floor is the same sky
+                    look.aim(tree, now, B, f)
+                B.key(sun, "rotation_quaternion", tuple(now.direction().to_track_quat("Z", "Y")), f)
+                B.key(sun.data, "energy", now.sun, f)
+                B.key(sun.data, "color", now.warm, f)
     for st, _ in sets:
         spans = []  # segments that follow each other on one set are one visit
         for a, b in sorted(st.ranges):
@@ -1081,8 +782,6 @@ def main(path, only=None):
                     if b < TL.FRAMES:
                         B.key(ob, prop, 1, b + 1)
     n = B.write()
-    for st, _ in sets:
-        share_actions(st)
     # voice on the sequencer, so the .blend plays with sound
     ed = s.sequence_editor_create()
     for name in ("mix.m4a", "mix.wav"):

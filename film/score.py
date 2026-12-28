@@ -97,7 +97,7 @@ def hit_all(at, g=1.0):
 
 # ------------------------------------------------------------------- score
 f, p, tr, h, c, e, g, r, o = (S[k] for k in ("field", "polling", "train", "history", "clocks", "ess", "gmt", "robots", "outro"))
-bo, ba, la, sp, wh = (S[k] for k in ("body", "balance", "late", "step", "who"))
+bo, jo, li, ba, la, sp, wh = (S[k] for k in ("shape", "joint", "line", "balance", "late", "step", "who"))
 END = TL.TOTAL
 pad(["D2", "A2", "E3", "F3"], 0.0, p - 0.6, 0.045, attack=2.0)
 pad(["A#1", "F2", "D3", "A3"], p - 0.4, tr - 0.6, 0.042)
@@ -110,8 +110,12 @@ pad(["D2", "A2", "F#3", "A3", "D4"], c + 12.8, e - 0.6, 0.045)
 pad(["B1", "F#2", "D3", "A3"], e - 0.3, g - 0.6, 0.044)
 pad(["G2", "D3", "A3", "B3"], g - 0.3, r - 0.7, 0.036)
 pad(["A2", "E3", "B3", "C#4"], r - 0.3, bo - 0.8, 0.042)
-pad(["D2", "A2", "E3", "F#3"], bo - 0.3, bo + 11.8, 0.036, attack=2)
-pad(["B1", "F#2", "D3", "A3"], bo + 12.0, ba - 0.4, 0.042)
+RISE = bo + TL.DUR["shape"]  # the drawing turns solid
+pad(["E2", "B2", "F#3", "G3"], bo - 0.3, RISE - 0.1, 0.034, attack=2)
+pad(["D2", "A2", "F#3", "A3", "E4"], RISE + 0.9, jo + 1.6, 0.046, attack=1.0)
+pad(["B1", "F#2", "D3", "A3"], jo + 1.8, li + 0.9, 0.040)
+pad(["G2", "D3", "B3"], li + 1.2, li + 4.0, 0.042)
+pad(["D2", "A2", "E3", "F#3", "A3"], li + 4.2, ba - 0.4, 0.050, attack=1.6)
 pad(["G2", "D3", "A3", "B3"], ba, la - 0.4, 0.036)
 pad(["E2", "B2", "F3", "A#3"], la, la + 9.8, 0.040, attack=3, release=1.2)  # uneasy, then nothing
 pad(["D2", "A2", "E3", "F#3"], sp + 2.2, sp + 11.2, 0.038, attack=1.6)
@@ -126,7 +130,9 @@ pulse(["C#4", "E4", "A4", "E4"], h + 14.3, h + 17.3, 0.25, 0.040)
 pulse(["D4", "F#4", "A4", "D5"], h + 17.6, c - 0.8, 0.25, 0.045)
 pulse(["B3", "F#4", "D4", "A4"], e, g - 0.8, 0.25, 0.045)
 pulse(["A3", "E4", "C#4", "B4"], r, bo - 0.9, 0.25, 0.055)
-pulse(["D4", "F#4", "A4", "D5", "A4", "F#4"], bo + 12.3, ba - 0.6, 0.25, 0.050)
+pulse(["B3", "E4", "G4", "E4"], bo + 3.2, RISE - 0.2, 0.5, 0.036)
+pulse(["B3", "F#4", "D4", "A4"], jo + 2.0, li + 0.8, 0.25, 0.036)
+pulse(["D4", "F#4", "A4", "D5", "A4", "F#4"], li + 4.2, ba - 0.6, 0.25, 0.050)
 pulse(["D4", "A4", "F#4", "A4"], wh + 4.4, wh + 10.4, 0.25, 0.042)
 pulse(["A3", "E4", "A4", "C#5"], wh + 10.7, o - 0.5, 0.25 * 1.0, 0.060)
 
@@ -210,14 +216,49 @@ for k in range(5):
             put(clack(fr, 0.1), r + at + q * 1.7, amp, 0, 0.3)
 put(thud(52, 0.7), r + 3.85, 0.45, 0, 0.35), put(mallet(note("A4"), 1.2), r + 3.85, 0.10, 0, 0.5)
 
-# 9: a body on one line
-for i in range(17):
-    put(mallet(note(["D4", "E4", "F#4", "A4", "B4"][i % 5]) * 2 ** (i // 5 / 1), 0.4, 0.5), bo + 6.35 + 0.10 * i, 0.034, -0.5 + 0.06 * i, 0.4)
-put(thud(70), bo + 8.0, 0.25, 0.4)
-for at, fr in ((8.8, 900), (9.6, 1500), (10.5, 2300)):
-    put(clack(fr, 0.12), bo + at, 0.22, 0.4, 0.4)
-put(swell(6.4, 200, 1800, 0.85), bo + 12.4, 0.035, 0, 0.6)
-put(mallet(note("D5"), 2.0), bo + 18.7, 0.09, 0, 0.7)
+# 9: a drawing becomes a machine
+def scratch(d, rate=9, seed=0):
+    """A pencil on paper: strokes of high noise."""
+    t = T(d)
+    x = sosfilt(butter(2, [2600, 7500], "band", fs=SR, output="sos"), rng.standard_normal(len(t)))
+    stroke = np.abs(np.sin(np.pi * rate * t + seed + 1.4 * np.sin(5.1 * t + seed))) ** 1.5
+    return fade(x * stroke, 0.03, 0.08)
+
+
+put(scratch(3.3, 7), bo - 0.4, 0.045, -0.2, 0.3), put(scratch(2.6, 11, 2), bo + 0.1, 0.030, 0.3, 0.3)
+put(mallet(note("E4"), 1.6), bo + 3.2, 0.10, -0.4, 0.5)
+put(scratch(0.9, 2), bo + 6.8, 0.045, -0.4), put(mallet(note("B4"), 1.0), bo + 7.15, 0.07, -0.4, 0.5)
+put(mallet(note("G4"), 1.0), bo + 8.6, 0.07, 0.4, 0.5), put(scratch(0.6, 2), bo + 9.6, 0.045, 0.4)
+for i in range(17):  # every joint answers
+    put(mallet(note(["E4", "F#4", "G4", "B4", "D5"][i % 5]) * 2 ** (i // 5), 0.4, 0.5), bo + 9.55 + 0.07 * i, 0.030, -0.5 + 0.06 * i, 0.4)
+put(swell(1.5, 400, 3600, 0.9), RISE - 0.05, 0.10, 0, 0.5)
+put(swell(1.05, 120, 900, 0.95), RISE + 0.9, 0.20, 0, 0.3)
+put(thud(46, 0.9), RISE + 1.93, 0.60, 0, 0.4), put(clack(420, 0.25), RISE + 1.94, 0.30, 0, 0.4)
+for i, n in enumerate(("D4", "A4", "F#5")):
+    put(mallet(note(n), 2.0), RISE + 1.95 + 0.03 * i, 0.08, -0.3 + 0.3 * i, 0.7)
+
+# taken apart
+put(swell(1.1, 500, 3000, 0.6), jo + 0.5, 0.08, 0.3, 0.3)
+for k in range(10):
+    put(clack(700 + 160 * k, 0.09), jo + 0.47 + 0.09 * k, 0.17, 0.5 * (-1) ** k, 0.4)
+put(swell(1.9, 200, 1700, 0.75), jo + 1.85, 0.07, 0.1, 0.5)
+for k in range(7):
+    put(clack(1500 + 130 * k, 0.07), jo + 2.45 + 0.15 * k, 0.10, -0.4 + 0.13 * k, 0.4)
+for at, n, pan in ((3.6, "D4", 0.3), (4.25, "F#4", 0), (5.15, "B4", -0.3)):
+    put(mallet(note(n), 1.2), jo + at, 0.10, pan, 0.5)
+for k in range(5):
+    put(mallet(note("B6"), 0.12, 0.1), jo + 6.05 + k / 2.2, 0.020, -0.2, 0.5)
+
+# and put back together: every part finds its place, then the line comes alive
+for k in range(6):
+    put(clack(2100 - 150 * k, 0.07), li - 0.1 + 0.16 * k, 0.12, 0.3 - 0.1 * k, 0.4)
+put(swell(1.2, 200, 1500, 0.8), li + 0.7, 0.07, 0, 0.4)
+for k in range(10):
+    put(clack(1000 + 90 * k, 0.12), li + 1.80 + 0.13 * k, 0.26, 0.5 * (-1) ** k, 0.35), put(thud(110 - 4 * k, 0.2), li + 1.80 + 0.13 * k, 0.12, 0.4 * (-1) ** k)
+put(thud(50, 0.8), li + 2.72, 0.50, 0, 0.35)
+for k in range(18):
+    put(mallet(note(["D4", "E4", "F#4", "A4", "B4"][k % 5]) * 2 ** (k // 5 / 1), 0.5, 0.4), li + 4.15 + 0.16 * k, 0.032, (0.5 if k % 2 else -0.5), 0.5)
+put(mallet(note("D5"), 2.2), li + 7.1, 0.10, 0, 0.7), put(mallet(note("A5"), 2.2), li + 7.13, 0.05, 0.2, 0.7)
 
 # standing still is not still: the message is its heartbeat
 PERIOD = 0.62
@@ -348,5 +389,5 @@ for s in TL.CFG["segments"]:
 assert all(a < b for a, b, _ in cues) and all(p_[1] <= q_[0] + 0.16 for p_, q_ in zip(cues, cues[1:]))
 with open(os.path.join(HERE, "subtitles.srt"), "w") as fh:
     for i, (a, b, q) in enumerate(cues, 1):
-        fh.write(f"{i}\n{stamp(a)} --> {stamp(b)}\n" + "\n".join(textwrap.wrap(q, 42)) + "\n\n")
+        fh.write(f"{i}\n{stamp(a)} --> {stamp(b)}\n" + "\n".join(textwrap.wrap(q, 42, break_on_hyphens=False)) + "\n\n")
 print(f"mix {len(mixed) / SR:.2f}s, {len(cues)} subtitle cues")
