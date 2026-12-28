@@ -179,7 +179,7 @@ def set_robot(L):
         B.key(act.root, "scale", (lerp(1e-3, BIG, go),) * 3, f)
         apart = ease(t, 2.2, 3.7)
         act.open(f, apart, spin=1.6 * max(0, t - 2.2))
-        for (ob, at), off in zip(names, (4.75, 5.0, 99)):
+        for (ob, at), off in zip(names, (4.75, 5.0, 6.05)):
             grow(ob, out(t, at, at + 0.3) * (1 - ease(t, off, off + 0.25)), f, "all")
         beat = 0.5 + 0.5 * math.sin(2 * math.pi * 2.2 * (t - 6.0))
         on = ease(t, 6.0, 6.3)
@@ -219,8 +219,7 @@ def set_robot(L):
             act.open(f, shut, spin=1.6 * (t + TL.START["line"] - TL.START["joint"] - 2.2))
             B.key(act.root, "location", tuple(AT.lerp(knee + Vector((0, 0, -0.9 * back)), back)), f)
             B.key(act.root, "scale", (lerp(BIG, 1e-3, back),) * 3, f)
-            hidden(f, names[0][0], names[1][0])
-            grow(names[2][0], 1 - ease(t, -0.4, 0.1), f, "all")
+            hidden(f, *[o for o, _ in names])
         laid = t > 3.6
         run = ((t - 7.2) % 0.62) / 0.62 * 7.5 - 0.6
 
@@ -274,7 +273,7 @@ def set_robot(L):
         h.light(f, beat("balance", t), lambda key: (YELLOW, read) if read > send else (RED, max(send, 0.9 * bump(t, 5.4, 5.6, 6.2, 6.8))))
         grow(s2, out(t, 7.35, 7.8) * (1 - ease(t, 14.5, 14.95)), f, 1, FLAT)
         c = cam(6.6, -4.6, 5.3, -0.1, 0, 5.55, 42, 1.3)
-        for nxt, a, b in ((cam(10.5, -16.8, 1.9, 0.1, 0, 3.5, 42), -0.45, 3.2), (cam(7.0, -20.0, 7.0, 0, -0.3, 2.95, 42), 3.2, 14.6)):
+        for nxt, a, b in ((cam(10.5, -16.8, 1.9, 0.1, 0, 3.5, 42), -0.45, 3.2), (cam(-4.5, -19.6, 5.4, 0, -0.4, 3.0, 42), 3.0, 9.4), (cam(3.2, -16.2, 5.0, 0, -0.7, 2.95, 39), 8.6, 15.2)):
             c = cam_mix(c, nxt, ease(t, a, b))
         return c
 
@@ -312,7 +311,7 @@ def set_robot(L):
         h.light(f, lambda limb, s: msg(limb, s) * (1 - dead),
                 lambda key: (YELLOW, (0.6 + 0.4 * flick) * (1 - dead)) if key == "knee1" and t > 3.3 else (RED, same))
         grow(s3, out(t, 3.4, 3.9), f, 1, FLAT)
-        c = cam(7.0, -20.0, 7.0, 0, -0.3, 2.95, 42)
+        c = cam(3.2, -16.2, 5.0, 0, -0.7, 2.95, 39)
         for nxt, p, q in ((cam(6.6, -14.6, 4.4, 0.3, -0.5, 2.8, 38, 1.2), 2.4, 5.0), (cam(3.0, -18.8, 3.6, -1.0, 0, 2.9, 38), 5.4, 10.2),
                           (cam(1.5, -18.5, 1.5, -2.4, 0, 2.5, 40), 10.0, 11.7)):
             c = cam_mix(c, nxt, ease(t, p, q))
@@ -328,7 +327,7 @@ def set_step(L):
     STRIDE, NEAR = 1.95, -1
     h = Talos(st, B, yaw=math.pi / 2)
     ring = st.put(torus("shock", 1.0, 0.045), (STRIDE * K, -0.40, 0.02), RED, 0.0, shadow=False)
-    note = st.text("1 ms later", (STRIDE * K + 2.3, -2.3, 0.012), 0.95, RED, align="CENTER")
+    note = st.text("1 ms later", (STRIDE * K + 2.3, -2.3, 0.012), 1.05, RED, align="CENTER", lit=0.0)
     phase = through([(-0.6, 0.30), (0.8, 0.66), (2.25, 1.0), (4.8, 1.05), (8.5, 1.30), (11.25, 2.0), (12.6, 2.48), (14.2, 3.0)])
 
     def pose(t, f):

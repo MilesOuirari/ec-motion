@@ -233,9 +233,12 @@ def marking(name):
     g = _start(name)
     geo = g.add("ShaderNodeNewGeometry")
     wear = _noise(g, geo.outputs["Position"], 5.0, 4, 0.7)
-    col = g.vec("SCALE", g.info.outputs["Color"])
+    deep = g.add("ShaderNodeGamma")  # dark paint stays dark even where the low sun rakes across it
+    g.set(deep.inputs[0], g.info.outputs["Color"])
+    deep.inputs[1].default_value = 1.35
+    col = g.vec("SCALE", deep.outputs[0])
     g.set(col.node.inputs["Scale"], _range(g, wear, 0.80, 1.0, 0.30, 0.45))
-    return _finish(g, _bsdf(g, Base_Color=col, Roughness=0.75, Specular_IOR_Level=0.2), 2.4)
+    return _finish(g, _bsdf(g, Base_Color=col, Roughness=1.0, Specular_IOR_Level=0.0), 2.4)
 
 
 def floor(name, col, r0, r1, centre, joint=6.0, wet=1.0):

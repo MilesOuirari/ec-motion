@@ -226,7 +226,7 @@ def set_polling(L):
             B.key(lm, "color", (*c, 1 - on), f)
         B.key(tick, "scale", (max(0.02, (t - t0) * 2.02), 1, 1), f)
         k = ease(t, 0.2, 9.2)
-        return cam_mix(cam(-5.6, -17.5, 5.2, -2.4, -0.8, 1.35, 50), cam(7.4, -31.0, 13.2, 5.4, -0.9, 1.1, 46), k)
+        return cam_mix(cam(-5.6, -17.5, 5.2, -2.4, -0.8, 1.35, 50), cam(6.4, -31.5, 13.6, 4.7, -1.1, 1.0, 43), k)
 
     return st, {"polling": pose}
 
@@ -399,7 +399,7 @@ def set_history(L):
 
     def stop(x, w):  # frame a section starting at x, w wide
         d = w * 1.42
-        return cam(x + w * 0.5, -d * 0.93, d * 0.33, x + w * 0.5, 1.0, 1.9, 48)
+        return cam(x + w * 0.5, -d * 0.93, d * 0.34, x + w * 0.5 - 0.35, 0.9, 1.75, 44)
 
     A, C, D, E = stop(X["1989"], 17.5), stop(X["2003"], 18.6), stop(X["33"], 14.0), stop(X["2007"], 19.8)
     lead = stop(-15, 17.5)
