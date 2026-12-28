@@ -241,9 +241,10 @@ def marking(name):
     return _finish(g, _bsdf(g, Base_Color=col, Roughness=1.0, Specular_IOR_Level=0.0), 2.4)
 
 
-def floor(name, col, r0, r1, centre, joint=6.0, wet=1.0):
+def floor(name, col, r0, r1, centre, joint=6.0, wet=1.0, skyline=False):
     """Poured and polished concrete with saw-cut joints and damp patches. Far
-    away it dissolves into the haze at the sky's own horizon."""
+    away it dissolves into the haze at the sky's own horizon. With `skyline` the
+    haze meets the sky exactly there, for shots that look out over the edge."""
     g = Nodes(name)
     geo = g.add("ShaderNodeNewGeometry")
     p = g.vec("SUBTRACT", geo.outputs["Position"], (*centre, 0))
@@ -269,6 +270,12 @@ def floor(name, col, r0, r1, centre, joint=6.0, wet=1.0):
     # haze: look up the sky along the same line of sight, laid flat
     inc = g.vec("MULTIPLY", geo.outputs["Incoming"], (-1, -1, 0))
     flat_ = g.vec("ADD", g.vec("NORMALIZE", inc), (0, 0, 0.035))
+    if skyline:
+        up = g.add("ShaderNodeSeparateXYZ")
+        g.set(up.inputs[0], geo.outputs["Incoming"])
+        lift = g.add("ShaderNodeCombineXYZ")
+        g.set(lift.inputs[2], g.math("MINIMUM", g.math("ABSOLUTE", up.outputs[2]), 0.035))
+        flat_ = g.vec("ADD", g.vec("NORMALIZE", inc), lift.outputs[0])
     m = g.add("ShaderNodeMapping")
     m.name = "turn"
     g.set(m.inputs[0], flat_)

@@ -573,7 +573,7 @@ def set_ess(L):
 
 # --------------------------------------------------------- 7: seven mirrors
 def set_gmt(L):
-    st = night_stage(L, "gmt", 6, ["gmt"], r=(16, 70))
+    st = night_stage(L, "gmt", 6, ["gmt"], r=(16, 70), skyline=True)
     RM, D = 1.95, 4.05
     n = 14
     prof = [(0.0, 0.10)] + [(RM * k / n, 0.10 + 0.50 * (k / n) ** 2) for k in range(1, n + 1)]
@@ -634,7 +634,7 @@ def set_gmt(L):
         B.key(star, "scale", (max(k, 1e-3) * (1 + 0.07 * math.sin(7 * t)),) * 3, f)
         a = math.radians(lerp(-118, -84, ease(t, -0.8, 8.2)))
         r, h = lerp(32, 34, ease(t, 0, 7)), lerp(9.5, 12.0, ease(t, 0, 7))
-        return cam(r * math.cos(a), r * math.sin(a), h, 0, -0.6, lerp(3.7, 3.9, ease(t, 0, 7)), 36)
+        return cam(r * math.cos(a), r * math.sin(a), h, 0, -0.6, lerp(3.7, 3.9, ease(t, 0, 7)), 36, 0.12)  # deep focus: the stars stay points
 
     return st, {"gmt": pose}
 
