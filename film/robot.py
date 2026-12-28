@@ -399,8 +399,8 @@ def set_who(L):
     for i, (name, where, at) in enumerate((("TALOS", "PAL Robotics", 4.65), ("LOLA", "TU Munich", 6.35), ("X1", "AgiBot", 7.75))):
         x = (i - 1) * W
         st.put(cyl("stand", 1.75, H, 0.05), (x, -0.15, 0), DEEP)
-        place[name] = (x, at, st.text(name, (x, -3.2, 0.012), 1.7, INK, align="CENTER"),
-                       st.text(where, (x, -4.75, 0.012), 1.1, DEEP, align="CENTER", font="med"))
+        place[name] = (x, at, st.text(name, (x, -3.95, 0.012), 1.7, INK, align="CENTER"),
+                       st.text(where, (x, -5.45, 0.012), 1.1, DEEP, align="CENTER", font="med"))
     talos = Talos(st, B, (-W, 0, H))
     x1 = X1(st, B, (W, 0, H))
 
