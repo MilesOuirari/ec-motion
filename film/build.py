@@ -1019,7 +1019,7 @@ def set_who(L):
             lift = {q: jog * max(0, math.sin(w) * q) for q in (-1, 1)}
             feet = {q: (q * 0.52, -0.12 * lift[q], 0.95 * lift[q], 0.35 * lift[q]) for q in (-1, 1)}
             arms = {q: (0.05 - 0.75 * jog * math.sin(w) * -q, 0.10, -0.35 - 1.0 * jog) for q in (-1, 1)}
-            arms[1] = (arms[1][0] * (1 - wave), lerp(0.10, 2.55, wave) + 0.16 * wave * math.sin(9 * t), lerp(arms[1][2], -0.25, wave))
+            arms[1] = (arms[1][0] * (1 - wave), lerp(0.10, 2.15, wave) + 0.16 * wave * math.sin(9 * t), lerp(arms[1][2], -0.25, wave))
             h.pose(f, (0.10 * jog * -math.sin(w), 0, 3.96 - 0.10 * jog + 0.10 * jog * abs(math.sin(w))),
                    (0, 0.03 * math.sin(1.1 * t + x), 0), (0, 0, 0.10 * math.sin(0.7 * t + x)), arms, feet)
             on = ease(t, at, at + 0.35)
