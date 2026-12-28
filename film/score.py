@@ -4,7 +4,7 @@ Everything except the voice is generated here with numpy, so there is nothing
 to license. Effects are cued from the same timeline the picture is built on.
 Also writes the subtitles.   Output: audio/mix.wav, subtitles.srt
 """
-import itertools, os, re, textwrap, wave
+import itertools, os, re, subprocess, textwrap, wave
 import numpy as np
 from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 import timeline as TL
@@ -390,4 +390,7 @@ assert all(a < b for a, b, _ in cues) and all(p_[1] <= q_[0] + 0.16 for p_, q_ i
 with open(os.path.join(HERE, "subtitles.srt"), "w") as fh:
     for i, (a, b, q) in enumerate(cues, 1):
         fh.write(f"{i}\n{stamp(a)} --> {stamp(b)}\n" + "\n".join(textwrap.wrap(q, 42, break_on_hyphens=False)) + "\n\n")
+# a small copy for the .blend
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(HERE, "audio", "mix.wav"), "-c:a", "aac", "-b:a", "224k",
+                os.path.join(HERE, "audio", "mix.m4a")], check=True)
 print(f"mix {len(mixed) / SR:.2f}s, {len(cues)} subtitle cues")

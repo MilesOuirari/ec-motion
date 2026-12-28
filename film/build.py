@@ -789,6 +789,10 @@ def main(path, only=None):
         if os.path.exists(mixdown):
             ed.strips.new_sound("soundtrack", mixdown, 1, 1).sound.pack()
             break
+    # sky and lettering travel inside the file
+    for d in [i for i in bpy.data.images if i.source == "FILE"] + [f for f in bpy.data.fonts if f.filepath != "<builtin>"]:
+        if not d.packed_file:
+            d.pack()
     s.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(path), compress=True)
     print(f"built {len(bpy.data.objects)} objects, {n} keyframes, {TL.FRAMES} frames -> {path}")
